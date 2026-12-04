@@ -1,0 +1,85 @@
+.cardList {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 3px 10px rgba(43, 57, 84, 0.05);
+  list-style: none;
+  cursor: grab;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(43, 57, 84, 0.1);
+  transform: translateY(-2px);
+}
+
+.card:active { cursor: grabbing; }
+
+.cardTitle,
+.cardId {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cardTitle {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.cardId {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cardActions button,
+.cardEditor button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.deleteButton {
+  color: var(--muted);
+  background: var(--surface-muted);
+}
+
+.deleteButton:hover {
+  color: var(--text);
+  background: var(--border);
+  box-shadow: none;
+}
+
+.cardEditor {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.cardEditor input { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

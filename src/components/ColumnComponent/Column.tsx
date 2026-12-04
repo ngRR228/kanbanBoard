@@ -101,7 +101,7 @@ export function ColumnComponent({ columnId , filteredCards , searchQuery}: Colum
         </li>
       </ul>
 
-      <CardComponent  filteredCards={filteredCards}columnId={columnId} searchQuery={searchQuery} />
+      <CardComponent filteredCards={filteredCards}columnId={columnId} searchQuery={searchQuery} />
     </div>
   );
 }

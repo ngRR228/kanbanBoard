@@ -1,5 +1,6 @@
 import { reducer } from "../Context/BoardContext/BoardContext"
 import { initialState } from "../InitialState"
+import type { AppAction } from "../Types/ContextBoardType"
 import type { CopyBoardType, State } from "../Types/ReducerStateType"
 
 export type HistoryStateType = {
@@ -15,7 +16,7 @@ export const historyState = {
 
 export type HistoryAction = {type:"UNDO" , payload: number} | {type:"REDO" , payload: number} | {type: 'COPY' , payload: CopyBoardType}
 
-export function historyReducer (historyState: HistoryStateType , action:HistoryAction) {
+export function historyReducer (historyState: HistoryStateType , action:AppAction) {
 
     if (action.type === "UNDO") {
 
@@ -50,6 +51,7 @@ export function historyReducer (historyState: HistoryStateType , action:HistoryA
         let lastElOfArrFuture = copyHistoryFuture.pop() 
             
         copyHistoryStatePast = [...copyHistoryStatePast , copyHistoryStatePresent]
+        if(lastElOfArrFuture !== undefined)
         copyHistoryStatePresent = lastElOfArrFuture
 
         return {past: copyHistoryStatePast, present: copyHistoryStatePresent , future: copyHistoryFuture}

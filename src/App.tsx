@@ -22,7 +22,9 @@ const router = createBrowserRouter([
 ])
 
 function App() {
-const { currentTheme } = useContext(ThemeContext)
+const theme = useContext(ThemeContext)
+if(!theme) return null;
+const { currentTheme } =  theme
 
   return (
     <>

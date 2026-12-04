@@ -4,14 +4,14 @@ import styles from "./BoardComponent.module.css"
 import { useNavigate } from "react-router"
 
 type BoardComponentProps = {
-    boardId: string
+    boardId?: string | number
 }
-export  function BoardComponent ({boardId}: BoardComponentProps) {
+export  function BoardComponent ({ boardId }: BoardComponentProps) {
+if(boardId === undefined) return null
 const context = useContext(BoardContext)
-const {dispatch , state} = context
 if(!context) return null
+const { dispatch , state } = context
 const navigate = useNavigate()
-
 const[isEdiditingBoard , setIsEditingBoard] = useState<boolean>(true)
 const[inputBoardsValue , setInputBoardsValue] = useState<string>('')
 console.log(boardId);
@@ -21,7 +21,7 @@ useEffect(() => {
     
 }, [state])
 
-const onKeyDown = (event) => {
+const handleKeyDown = (event: KeyboardEvent) => {
 if(event.key.toLowerCase() === 'z' && event.metaKey  && !event.shiftKey){
     console.log('user wnats to undo');
     dispatch({type:'UNDO' , payload: Number(boardId)})
@@ -35,10 +35,8 @@ if(event.key.toLowerCase() === 'z' &&  event.metaKey  && event.shiftKey){
 
 if(event.key.toLowerCase() === 'd' && event.ctrlKey){
     console.log(state.boardIds);
-    // state берется старый , он обонвляет в редюсере а тут старый берется
         let nextBoardId = state.boardIds.length > 0 ? Math.max(...state.boardIds) + 1 : 1
-        console.log(nextBoardId);
-        
+        if(boardId !== undefined && typeof(boardId) !== 'string')
         dispatch({type:'COPY' , payload: {boardId ,  nextBoardId }})
         navigate(`/boards/${nextBoardId}`)
 
@@ -48,16 +46,10 @@ if(event.key.toLowerCase() === 'd' && event.ctrlKey){
 }
 
 useEffect(() => {
-window.addEventListener("keydown" , onKeyDown)
+window.addEventListener("keydown" , handleKeyDown)
 
-return () => window.removeEventListener("keydown" , onKeyDown)
+return () => window.removeEventListener("keydown" , handleKeyDown)
 }, [state.boardIds])
-
-
-console.log(state);
-
-
-
 
     return(
         <>
@@ -67,14 +59,20 @@ console.log(state);
                      <button onClick={() => { dispatch({type:"delete_board" , payload: Number(boardId)}) , navigate('/boards') }}>delete board</button>
         <div className={styles.boardCard}>
             <p>Board</p>
+              {typeof(boardId) !== 'string' && ( 
+                <>
                 <p>{state.boards[boardId].boardId}</p>
                 <p>{state.boards[boardId].boardTitle}</p>
+                </>
+              )}
                      <button onClick={() => isEdiditingBoard ? setIsEditingBoard(false) : setIsEditingBoard(true) }>rename board title</button>
                      {isEdiditingBoard && (
                         <div className="">
                         <input type="text" value={inputBoardsValue} placeholder="type..." onChange={(e) => setInputBoardsValue(e.target.value)
                         } />
-                        <button onClick={() =>{  dispatch({type: 'rename_board' , payload:{ boardId , inputBoardsValue }}) , setIsEditingBoard(false) }}>apply new board title</button>
+                        <button onClick={() =>{ 
+                            if(typeof(boardId) !== 'string' )
+                            dispatch({type: 'rename_board' , payload:{ boardId , inputBoardsValue }}) , setIsEditingBoard(false) }}>apply new board title</button>
                         </div>
                      )}
                         <button onClick={() => dispatch({type: 'add_column' , payload: Number(boardId)})}>add column</button>

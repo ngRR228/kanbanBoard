@@ -26,7 +26,7 @@ export interface State {
     cardIds: number[] ,
 }
 type RenameBoardType = {
-    boardId: string  ,
+    boardId: number  ,
     inputBoardsValue: string
  }
 
@@ -43,7 +43,7 @@ type DragCardType = {
     columnId: number
 }
 export type CopyBoardType = {
-    boardId: string ,
+    boardId: string | number  ,
     nextBoardId: number   
 }
 

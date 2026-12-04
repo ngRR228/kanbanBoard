@@ -1,10 +1,13 @@
-import {  createContext, useReducer } from "react";
+import {  createContext, useReducer, type ReactNode } from "react";
 import type { State } from "../../Types/ReducerStateType";
 import type {  BoardContextType } from "../../Types/ContextBoardType";
 import type { Action } from "../../Types/ReducerStateType";
 import { useLocalStorage } from "../../Hooks/useLocalStorage";
 import { historyReducer, historyState, type HistoryStateType } from "../../ReducerForHotKeys/ReducerForHotKeys";
 
+type BoardProviderProps = {
+    children: ReactNode
+}
 export const BoardContext = createContext<BoardContextType | null>(null)
 
 export function reducer (state:State, action:Action){
@@ -93,11 +96,12 @@ export function reducer (state:State, action:Action){
         return {...state , columns: copyColumns , columnIds: copyColumnIds}
     }
     if(action.type === 'rename_board'){
+        const boardId = action.payload.boardId
         let copyBoards = {...state.boards}
-        let copyBoard = {...state.boards[action.payload.boardId]}
+        let copyBoard = {...state.boards[boardId]}
 
         copyBoard.boardTitle = action.payload.inputBoardsValue
-        copyBoards[action.payload.boardId] = { boardId: copyBoard.boardId  , boardTitle: copyBoard.boardTitle}
+        copyBoards[boardId] = { boardId: copyBoard.boardId  , boardTitle: copyBoard.boardTitle}
         
          return {...state , boards: copyBoards  }
     } 
@@ -133,11 +137,10 @@ copyCards[action.payload.cardId] = copyCard
     return state
 }
 
-export default function BoardProvider ({children}) {
+export default function BoardProvider ({children}: BoardProviderProps) {
 
 const[state , dispatch] = useReducer(historyReducer ,  historyState , (historyState) => {
     const saved = localStorage.getItem('reducer')
-    console.log("saved" , JSON.parse(saved));
     
     return saved ? JSON.parse(saved) as HistoryStateType  : historyState  
 

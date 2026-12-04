@@ -9,8 +9,9 @@ import SearchComponent from "../SearchComponent/SearchComponent";
 export default function Board () {
 
 const { boardId } = useParams()
+
 useEffect(() => {
-localStorage.setItem('boardId' , boardId) 
+localStorage.setItem('boardId' , JSON.stringify(boardId)) 
 }, [boardId])
 
 const context = useContext(BoardContext)
@@ -27,17 +28,7 @@ const { state } = context
               return el
             }
         })  
-//фильтр по тегам
-// теги хранятся в initialState
-// tags: ['forntend' , 'backend']
-// tagIds: [1 , 2]
-// 
-// нажимаю на кнопку add new tag
-// кнопка пропадает
-// появляется input --> dispatch 
-// в редюсере добавляется   tagId  и нововведенный tag  (потом сделать dragNdrop )
-// в карточке кнопка через которую можно добавить tag для карточки в поле cardTags[] 
-// 
+
     return (
         <>
         <div className={styles.boardCard}>
@@ -47,7 +38,7 @@ const { state } = context
             setSearchQuery={setSearchQuery}
             />
             <div className={styles.board}>
-                <BoardComponent boardId={boardId} />
+                <BoardComponent boardId = {boardId} />
             </div>
 <ul>
     <li className={styles.columns}>{state.columnIds.map((columnId) =>

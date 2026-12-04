@@ -2,11 +2,13 @@
 import React, { useContext, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
+import Modal from "../../Modal/Modal";
+import styles from "./CardComponent.module.css";
 
 type CardComponentProps = {
   columnId: number,
   filteredCards: CardsType[] | number[],
-  searchQuery: string
+  searchQuery: string ,
 };
 
 export function CardComponent({ columnId , filteredCards  }: CardComponentProps) {
@@ -16,15 +18,17 @@ export function CardComponent({ columnId , filteredCards  }: CardComponentProps)
   const [selectedCard, setSelectedCard] = useState<number>();
   const [inputCardValue, setInputCardValue] = useState("");
 
+  const[modalActive ,  setModalActive] = useState(false)
+
   if (!context) return null;
 
-const { state, dispatch } = context;
+const { state, dispatch } = context;  
 
   return (
-<div>
-     <ul>
+<div onClick={() => modalActive ?  setModalActive(false) : setModalActive(true)}>
+     <ul className={styles.cardList}>
       {filteredCards.map((el) => {
-        const cardId = el
+        const cardId = Number(el)
         
         const card = state.cards[cardId] 
 
@@ -32,16 +36,19 @@ const { state, dispatch } = context;
         
         if (!card || card.columnId !== columnId) return null;
 
-        return (
-          <li key={cardId} style={{border:"2px solid black"}}  
+        return (  
+          <li key={cardId} className={styles.card}
         draggable 
          onDragStart={(event: React.DragEvent<HTMLLIElement>) => {
             event.dataTransfer.setData("cardId" , String(cardId))
         }}>
-            <p>{card.cardTitle}</p>
-            <p>{card.cardId}</p>
-            <button
-              onClick={() => {
+            <p className={styles.cardTitle}>{card.cardTitle}</p>
+            <p className={styles.cardId}>{card.cardId}</p>
+            <div className={styles.cardActions}>
+            <button className={styles.renameButton} 
+            //onClick={e => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
                 setSelectedCard(cardId);
                 setIsEditingCard(
                   selectedCard === cardId ? !isEditingCard : true
@@ -50,18 +57,33 @@ const { state, dispatch } = context;
             >
               Rename card
             </button>
+            <button className={styles.deleteButton}
+              onClick={(e) => {
+                e.stopPropagation()
+                dispatch({
+                  type: "delete_card",
+                  payload: cardId,
+                })
+              }
+            }
+            >
+              Delete card
+            </button>
+            </div>
 
             {selectedCard === cardId && isEditingCard && (
-              <div>
+              <div className={styles.cardEditor} onClick={(e) => e.stopPropagation()}>
                 <input
                   type="text"
                   value={inputCardValue}
-                  onChange={(e) => setInputCardValue(e.target.value)}
+                  onChange={(e) =>
+                  setInputCardValue(e.target.value)}
                   placeholder="Enter card title"
                 />
 
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation()
                     dispatch({
                       type: "rename_card",
                       payload: { cardId, inputCardValue },
@@ -75,21 +97,11 @@ const { state, dispatch } = context;
                 </button>
               </div>
             )}
-
-            <button
-              onClick={() =>
-                dispatch({
-                  type: "delete_card",
-                  payload: cardId,
-                })
-              }
-            >
-              Delete card
-            </button>
           </li>
         );
       })}
     </ul> 
+<Modal modalActive = {modalActive} setModalActive={setModalActive} />
 </div>
   );
 }
