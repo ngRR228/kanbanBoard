@@ -5,6 +5,7 @@ import { BoardContext } from "../Shared/Context/BoardContext/BoardContext"
 
 export default function Boards () {
     const context = useContext(BoardContext)
+    if(!context) return null
     const { state } = context
     // const id = state.boardIds.map((id) =>  {
     //     state.boards[id]
@@ -16,7 +17,7 @@ export default function Boards () {
         <>
         <h1>Boards</h1>
         <div className={styles.columns}>
-        {state.boardIds.map((id) => (
+        {state.boardIds.map((id: number) => (
             <ul key={id}>
                 <li>{state.boards[id].boardId}</li>
                 <li>{state.boards[id].boardTitle}</li>
