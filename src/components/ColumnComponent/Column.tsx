@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useTransition, ViewTransition } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import { CardComponent } from "../CardComponent/CardComponent";
 import styles from "./Column.module.css";
@@ -22,7 +22,7 @@ export function ColumnComponent({ columnId , filteredCards , searchQuery}: Colum
   const column = state.columns[columnId];
 
   if (!column) return null;
-
+  const[isPending , startTransition] = useTransition()
   return (
     <div className={styles.columns} style={{border:"4px solid red"}}
       onDragOver={(event: React.DragEvent<HTMLDivElement>) => {
@@ -64,7 +64,6 @@ export function ColumnComponent({ columnId , filteredCards , searchQuery}: Colum
                     inputColumnValue,
                   },
                 });
-
                 setIsEditingColumn(false);
                 setInputColumnValue("");
               }}
@@ -76,32 +75,39 @@ export function ColumnComponent({ columnId , filteredCards , searchQuery}: Colum
 
         <li>
           <button
-            onClick={() =>
+            onClick={() => {
+              startTransition(() => {
               dispatch({
                 type: "delete_column",
                 payload: columnId,
               })
-            }
+            })
+          }}
           >
             Delete column
           </button>
         </li>
-
+        
         <li>
           <button
-            onClick={() =>
+            onClick={() => {
+              startTransition(() => {
+
               dispatch({
                 type: "add_card",
                 payload: columnId,
               })
-            }
+            })
+          }
+        }
           >
             Add card
           </button>
         </li>
       </ul>
-
-      <CardComponent filteredCards={filteredCards}columnId={columnId} searchQuery={searchQuery} />
+            <ViewTransition>
+            <CardComponent filteredCards={filteredCards}columnId={columnId} searchQuery={searchQuery} />
+            </ViewTransition>
     </div>
   );
 }

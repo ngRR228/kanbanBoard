@@ -1,5 +1,5 @@
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useTransition } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
@@ -12,12 +12,13 @@ type CardComponentProps = {
 };
 
 export function CardComponent({ columnId , filteredCards  }: CardComponentProps) {
-  const context = useContext(BoardContext);
+        console.log(filteredCards);
 
+const[isPending , startTransition] = useTransition()
+  const context = useContext(BoardContext);
   const [isEditingCard, setIsEditingCard] = useState(false);
   const [selectedCard, setSelectedCard] = useState<number>();
   const [inputCardValue, setInputCardValue] = useState("");
-
   const[modalActive ,  setModalActive] = useState(false)
 
   if (!context) return null;
@@ -28,16 +29,12 @@ const { state, dispatch } = context;
 <div onClick={() => modalActive ?  setModalActive(false) : setModalActive(true)}>
      <ul className={styles.cardList}>
       {filteredCards.map((el) => {
+        
         const cardId = Number(el)
-        
         const card = state.cards[cardId] 
-
-        console.log(card);
-        
         if (!card || card.columnId !== columnId) return null;
-
         return (  
-          <li key={cardId} className={styles.card}
+          <li key={cardId} className={styles.card} onClick={() => setSelectedCard(cardId)}
         draggable 
          onDragStart={(event: React.DragEvent<HTMLLIElement>) => {
             event.dataTransfer.setData("cardId" , String(cardId))
@@ -46,7 +43,6 @@ const { state, dispatch } = context;
             <p className={styles.cardId}>{card.cardId}</p>
             <div className={styles.cardActions}>
             <button className={styles.renameButton} 
-            //onClick={e => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation()
                 setSelectedCard(cardId);
@@ -59,10 +55,12 @@ const { state, dispatch } = context;
             </button>
             <button className={styles.deleteButton}
               onClick={(e) => {
+                startTransition(() => {
                 e.stopPropagation()
                 dispatch({
                   type: "delete_card",
                   payload: cardId,
+                })
                 })
               }
             }
@@ -101,7 +99,7 @@ const { state, dispatch } = context;
         );
       })}
     </ul> 
-<Modal modalActive = {modalActive} setModalActive={setModalActive} />
+<Modal modalActive = {modalActive} setModalActive={setModalActive} selectedCard = {selectedCard}/>
 </div>
   );
 }

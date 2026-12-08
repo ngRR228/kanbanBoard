@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState, useTransition } from "react"
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext"
 import styles from "./BoardComponent.module.css"
 import { useNavigate } from "react-router"
@@ -14,7 +14,8 @@ const { dispatch , state } = context
 const navigate = useNavigate()
 const[isEdiditingBoard , setIsEditingBoard] = useState<boolean>(true)
 const[inputBoardsValue , setInputBoardsValue] = useState<string>('')
-console.log(boardId);
+const[isPending , startTransition] = useTransition()
+
 
 useEffect(() => {
     console.log("state is calling!");
@@ -22,15 +23,26 @@ useEffect(() => {
 }, [state])
 
 const handleKeyDown = (event: KeyboardEvent) => {
+    // mac
 if(event.key.toLowerCase() === 'z' && event.metaKey  && !event.shiftKey){
-    console.log('user wnats to undo');
+    console.log("undo mac");
     dispatch({type:'UNDO' , payload: Number(boardId)})
-
-}
-if(event.key.toLowerCase() === 'z' &&  event.metaKey  && event.shiftKey){
-    console.log("REDO")
-    dispatch({type:'REDO' , payload: Number(boardId)})
     
+}
+// windows
+if(event.key.toLowerCase() === 'z' && event.ctrlKey && !event.shiftKey) {
+    console.log("undo windows");
+    dispatch({type:'UNDO' , payload: Number(boardId)})
+}
+// mac
+if(event.key.toLowerCase() === 'z' &&  event.metaKey  && event.shiftKey){
+    console.log("redo mac");
+    dispatch({type:'REDO' , payload: Number(boardId)})
+}
+// windows
+if(event.key.toLowerCase() === 'z' && event.ctrlKey && event.shiftKey){
+    console.log("redo windows");
+        dispatch({type:'REDO' , payload: Number(boardId)})
 }
 
 if(event.key.toLowerCase() === 'd' && event.ctrlKey){
@@ -75,7 +87,10 @@ return () => window.removeEventListener("keydown" , handleKeyDown)
                             dispatch({type: 'rename_board' , payload:{ boardId , inputBoardsValue }}) , setIsEditingBoard(false) }}>apply new board title</button>
                         </div>
                      )}
-                        <button onClick={() => dispatch({type: 'add_column' , payload: Number(boardId)})}>add column</button>
+                        <button onClick={() => {
+                            startTransition(() => {
+                            dispatch({type: 'add_column' , payload: Number(boardId)})})}}
+                            >add column</button>
                         </div>
     </div> </>
     )

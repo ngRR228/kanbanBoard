@@ -7,10 +7,6 @@ export default function Boards () {
     const context = useContext(BoardContext)
     if(!context) return null
     const { state } = context
-    // const id = state.boardIds.map((id) =>  {
-    //     state.boards[id]
-    // })
-
 
 
     return (

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, ViewTransition } from "react";
 import { useParams } from "react-router"
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import styles from './Board.module.css'
@@ -37,20 +37,25 @@ const { state } = context
            state={state}
             setSearchQuery={setSearchQuery}
             />
+            
             <div className={styles.board}>
+              <ViewTransition>
                 <BoardComponent boardId = {boardId} />
+                </ViewTransition>
             </div>
 <ul>
     <li className={styles.columns}>{state.columnIds.map((columnId) =>
   state.columns[columnId].boardId === Number(boardId) && (
     <ul key={columnId}>
-        <li>
+      <ViewTransition>
+      <li>
       <ColumnComponent
       filteredCards={filteredCards}
       searchQuery={searchQuery}
       key={columnId}
-      columnId={columnId}
-    /></li>
+      columnId={columnId}/>
+    </li>
+    </ViewTransition>
     </ul>
 
   )
