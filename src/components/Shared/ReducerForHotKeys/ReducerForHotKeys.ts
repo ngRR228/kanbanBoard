@@ -1,124 +1,153 @@
-import { reducer } from "../Context/BoardContext/BoardContext"
-import { initialState } from "../InitialState"
-import type { AppAction } from "../Types/ContextBoardType"
-import type { CopyBoardType, State } from "../Types/ReducerStateType"
+import { reducer } from "../Context/BoardContext/BoardContext";
+import { initialState } from "../InitialState";
+import type { AppAction } from "../Types/ContextBoardType";
+import type { CopyBoardType, State } from "../Types/ReducerStateType";
 
 export type HistoryStateType = {
-    past: State[],
-    present: State ,
-    future: State[]
-}
+  past: State[];
+  present: State;
+  future: State[];
+};
 export const historyState = {
-    past: []  ,
-    present: initialState,
-    future: [] 
-}
+  past: [],
+  present: initialState,
+  future: [],
+};
 
-export type HistoryAction = {type:"UNDO" , payload: number} | {type:"REDO" , payload: number} | {type: 'COPY' , payload: CopyBoardType}
+export type HistoryAction =
+  | { type: "UNDO"; payload: number }
+  | { type: "REDO"; payload: number }
+  | { type: "COPY"; payload: CopyBoardType };
 
-export function historyReducer (historyState: HistoryStateType , action:AppAction) {
+export function historyReducer(
+  historyState: HistoryStateType,
+  action: AppAction,
+) {
+  if (action.type === "UNDO") {
+    if (historyState.past.length === 0) return historyState;
 
-    if (action.type === "UNDO") {
+    let copyHistoryStatePresent = { ...historyState.present };
+    let copyHistoryStatePast = [...historyState.past];
+    let copyHistoryFuture = [...historyState.future];
 
-  if (historyState.past.length === 0) return historyState;
+    let copyHistoryStatePastLast = copyHistoryStatePast.pop();
 
-  let copyHistoryStatePresent = { ...historyState.present };
-  let copyHistoryStatePast = [...historyState.past];
-  let copyHistoryFuture = [...historyState.future];
-
-  let copyHistoryStatePastLast = copyHistoryStatePast.pop();
-        
-      const lastStatePast = copyHistoryStatePastLast;
-    if(historyState.past.length === 0) return historyState;
-      copyHistoryFuture = [
-        ...copyHistoryFuture,
-        copyHistoryStatePresent,
-      ];
-      copyHistoryStatePresent = lastStatePast!;
+    const lastStatePast = copyHistoryStatePastLast;
+    if (historyState.past.length === 0) return historyState;
+    copyHistoryFuture = [...copyHistoryFuture, copyHistoryStatePresent];
+    copyHistoryStatePresent = lastStatePast!;
     return {
-    past:  copyHistoryStatePast ,
-    present: copyHistoryStatePresent  , 
-    future: copyHistoryFuture
+      past: copyHistoryStatePast,
+      present: copyHistoryStatePresent,
+      future: copyHistoryFuture,
+    };
   }
-}
-       
-    if(action.type === "REDO"){
-        if(historyState.future.length === 0) return historyState;
 
-        let copyHistoryStatePresent = {...historyState.present}
-        let copyHistoryStatePast = [...historyState.past]
-        let copyHistoryFuture = [...historyState.future]
-        let lastElOfArrFuture = copyHistoryFuture.pop() 
-            
-        copyHistoryStatePast = [...copyHistoryStatePast , copyHistoryStatePresent]
-        if(lastElOfArrFuture !== undefined)
-        copyHistoryStatePresent = lastElOfArrFuture
+  if (action.type === "REDO") {
+    if (historyState.future.length === 0) return historyState;
 
-        return {past: copyHistoryStatePast, present: copyHistoryStatePresent , future: copyHistoryFuture}
-    } 
-        if(action.type === "COPY"){
-          console.log("action" , action.payload);
-          const bothOldAndNext = action.payload
-          console.log(bothOldAndNext.nextBoardId);
-          const nextBoardId = bothOldAndNext.nextBoardId
-            let copyPast = [...historyState.past  ]
-            let copyFuture = [...historyState.future]
-            let copyPresent = {...historyState.present}
+    let copyHistoryStatePresent = { ...historyState.present };
+    let copyHistoryStatePast = [...historyState.past];
+    let copyHistoryFuture = [...historyState.future];
+    let lastElOfArrFuture = copyHistoryFuture.pop();
 
+    copyHistoryStatePast = [...copyHistoryStatePast, copyHistoryStatePresent];
+    if (lastElOfArrFuture !== undefined)
+      copyHistoryStatePresent = lastElOfArrFuture;
 
-            let copyPresentBoardIds = [...historyState.present.boardIds  ]
-            let copyPresentBoards = {...historyState.present.boards }
-            
-            let copyPresentColumnIds = [...historyState.present.columnIds]
-            let copyPresentColumns = {...historyState.present.columns}
+    return {
+      past: copyHistoryStatePast,
+      present: copyHistoryStatePresent,
+      future: copyHistoryFuture,
+    };
+  }
+  // if (action.type === "ROLLBACK") {
+  //   let copyHistoryStatePresent = { ...historyState.present };
+  //   let copyHistoryStatePast = [...historyState.past];
 
-            let copyPresentCardIds = [...historyState.present.cardIds]
-            let copyPresentCards = {...historyState.present.cards}
+  // }
+  if (action.type === "COPY") {
+    console.log("action", action.payload);
+    const bothOldAndNext = action.payload;
+    console.log(bothOldAndNext.nextBoardId);
+    const nextBoardId = bothOldAndNext.nextBoardId;
+    let copyPast = [...historyState.past];
+    let copyFuture = [...historyState.future];
+    let copyPresent = { ...historyState.present };
 
-            console.log("next" , bothOldAndNext.nextBoardId);
-            
-          // let newBoardId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentBoardIds) + 1 : 1
-          copyPresentBoardIds = [...copyPresentBoardIds , nextBoardId]
-          copyPresentBoards[nextBoardId] = {boardId: nextBoardId , boardTitle: `dublicate of ${action.payload.boardId}`}
+    let copyPresentBoardIds = [...historyState.present.boardIds];
+    let copyPresentBoards = { ...historyState.present.boards };
 
-            let oldColumnId = 0
-            let newColumnIdToPass = 0
-            console.log(copyPresentColumns);
-            Object.values(copyPresentColumns).forEach((column) => {
-                if(Number(action.payload.boardId) === column.boardId){
-                let newColumnId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentColumnIds) + 1 : 1;
-                copyPresentColumnIds = [...copyPresentColumnIds , newColumnId]
+    let copyPresentColumnIds = [...historyState.present.columnIds];
+    let copyPresentColumns = { ...historyState.present.columns };
 
-                  copyPresentColumns[newColumnId] = {
-                    ...column ,
-                    boardId: nextBoardId ,
-                    columnId:  newColumnId ,
-                  
-                  }
-                  oldColumnId = column.columnId
-                  newColumnIdToPass = newColumnId
-                    }
-              })
-                  
-              Object.values(copyPresentCards).forEach((card) => {
-                if(card.columnId === oldColumnId){
-                let newCardId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentCardIds) + 1 : 1;
-                copyPresentCardIds = [...copyPresentCardIds , newCardId]
+    let copyPresentCardIds = [...historyState.present.cardIds];
+    let copyPresentCards = { ...historyState.present.cards };
 
-                copyPresentCards[newCardId] = {
-                  ...card ,
-                  columnId: newColumnIdToPass ,
-                  cardId: newCardId,
-                  cardTitle: "hahhhah"
-                }
-                }
-              })
-            return {past: copyPast  , present:{...copyPresent , boardIds: copyPresentBoardIds  , boards: copyPresentBoards ,  columns: copyPresentColumns , columnIds: copyPresentColumnIds , cards: copyPresentCards , cardIds: copyPresentCardIds } , future: copyFuture }
-        }
-const newPresent = reducer(historyState.present, action);
-return {
+    console.log("next", bothOldAndNext.nextBoardId);
+
+    // let newBoardId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentBoardIds) + 1 : 1
+    copyPresentBoardIds = [...copyPresentBoardIds, nextBoardId];
+    copyPresentBoards[nextBoardId] = {
+      boardId: nextBoardId,
+      boardTitle: `dublicate of ${action.payload.boardId}`,
+    };
+
+    let oldColumnId = 0;
+    let newColumnIdToPass = 0;
+    console.log(copyPresentColumns);
+    Object.values(copyPresentColumns).forEach((column) => {
+      if (Number(action.payload.boardId) === column.boardId) {
+        let newColumnId =
+          copyPresentBoardIds.length > 0
+            ? Math.max(...copyPresentColumnIds) + 1
+            : 1;
+        copyPresentColumnIds = [...copyPresentColumnIds, newColumnId];
+
+        copyPresentColumns[newColumnId] = {
+          ...column,
+          boardId: nextBoardId,
+          columnId: newColumnId,
+        };
+        oldColumnId = column.columnId;
+        newColumnIdToPass = newColumnId;
+      }
+    });
+
+    Object.values(copyPresentCards).forEach((card) => {
+      if (card.columnId === oldColumnId) {
+        let newCardId =
+          copyPresentBoardIds.length > 0
+            ? Math.max(...copyPresentCardIds) + 1
+            : 1;
+        copyPresentCardIds = [...copyPresentCardIds, newCardId];
+
+        copyPresentCards[newCardId] = {
+          ...card,
+          columnId: newColumnIdToPass,
+          cardId: newCardId,
+          cardTitle: "hahhhah",
+        };
+      }
+    });
+    return {
+      past: copyPast,
+      present: {
+        ...copyPresent,
+        boardIds: copyPresentBoardIds,
+        boards: copyPresentBoards,
+        columns: copyPresentColumns,
+        columnIds: copyPresentColumnIds,
+        cards: copyPresentCards,
+        cardIds: copyPresentCardIds,
+      },
+      future: copyFuture,
+    };
+  }
+  const newPresent = reducer(historyState.present, action);
+  return {
     past: [...historyState.past, historyState.present],
     present: newPresent,
-    future: []
-};
+    future: [],
+  };
 }

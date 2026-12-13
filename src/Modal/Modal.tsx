@@ -5,29 +5,29 @@ import styles from "./Modal.module.css";
 type ModalProps = {
   modalActive: boolean;
   setModalActive: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedCard: number | undefined;
+  modalSelectedCard: number | undefined;
 };
 export default function Modal({
   modalActive,
   setModalActive,
-  selectedCard,
+  modalSelectedCard,
 }: ModalProps) {
-
-  const cardId = selectedCard;
+  const cardId = modalSelectedCard;
   const context = useContext(BoardContext);
   if (!context) return null;
   const [showSetTitle, setShowSetTitle] = useState<boolean>(false);
   const [inputCardValue, setInputCardValue] = useState<string>("");
   const { state, dispatch } = context;
+  console.log(modalSelectedCard);
 
-    if(cardId !== undefined){
-        const card = state.cards[cardId] 
-        if (!card ) return null;
-    }
+  if (cardId !== undefined) {
+    const card = state.cards[cardId];
+    if (!card) return null;
+  }
 
   return (
     <div
-      className={`${styles.modal} ? ${modalActive ? styles.modal_active : ""}`}
+      className={`${styles.modal} ${modalActive ? styles.modal_active : ""}`}
       onClick={() => setModalActive(false)}
     >
       <div
@@ -35,11 +35,11 @@ export default function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="">
-          {selectedCard !== undefined && (
+          {modalSelectedCard !== undefined && (
             <>
               <p onClick={() => setModalActive(false)}>&times;</p>
-              <p>{state.cards[selectedCard].cardTitle}</p>
-              <p>{state.cards[selectedCard].cardId}</p>
+              <p>{state.cards[modalSelectedCard].cardTitle}</p>
+              <p>{state.cards[modalSelectedCard].cardId}</p>
               <button
                 onClick={() => {
                   setShowSetTitle(!showSetTitle);
@@ -54,6 +54,7 @@ export default function Modal({
                       type: "delete_card",
                       payload: cardId,
                     });
+                  setModalActive(false);
                 }}
               >
                 delete card

@@ -13,3 +13,113 @@
 .columns > ul > li:first-child { color: var(--text); font-weight: 700; font-size: 16px; }
 .columns > ul button { margin: 3px 5px 3px 0; font-size: 12px; }
 .columns > ul input { width: 100%; margin: 4px 0; }
+
+/* Card tags and controls */
+.columns > div > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(9, 30, 66, .12);
+}
+
+.columns > div > ul > li > p {
+  flex: 1 1 100%;
+  order: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.columns > div > ul > li > ul {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  order: -1;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 10px;
+  list-style: none;
+}
+
+.columns > div > ul > li > ul > div {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  padding: 3px 7px 3px 9px;
+  border-radius: 999px;
+  color: #0747a6;
+  background: #deebff;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.columns > div > ul > li > ul > div p { margin: 0; }
+
+.columns > div > ul > li > ul > div button {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-radius: 50%;
+  color: #0747a6;
+  background: transparent;
+  font-size: 15px;
+  line-height: 17px;
+}
+
+.columns > div > ul > li > ul > div button:hover {
+  color: #ae2e24;
+  background: rgba(9, 30, 66, .08);
+  box-shadow: none;
+  transform: none;
+}
+
+.columns > div > ul > li > span { display: contents; }
+.columns > div > ul > li > span > p {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 5px;
+  order: 1;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.columns > div > ul > li > span > p button {
+  padding: 5px 9px;
+  border: 1px solid #cce0ff;
+  border-radius: 999px;
+  color: #0747a6;
+  background: #deebff;
+  font-size: 11px;
+}
+
+.columns > div > ul > li > span > p button:hover {
+  background: #b3d4ff;
+  box-shadow: none;
+}
+
+.columns > div > ul > li > button { padding: 6px 9px; font-size: 11px; }
+.columns > div > ul > li > button:nth-last-child(2) {
+  color: #44546f;
+  background: var(--surface-muted);
+}
+.columns > div > ul > li > button:nth-last-child(2):hover { color: var(--text); background: var(--border); box-shadow: none; }
+.columns > div > ul > li > button:last-child { color: #ae2e24; background: #ffebe6; }
+.columns > div > ul > li > button:last-child:hover { color: #fff; background: #ae2e24; }
