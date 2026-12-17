@@ -1,95 +1,64 @@
-import { useContext, useEffect, useState, useTransition } from "react";
+import { useContext, useState, useTransition } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import styles from "./BoardComponent.module.css";
 import { useNavigate } from "react-router";
-import { fakeRequest } from "../../backend/app";
+import { fakeRequest } from "../../fakeBackend/app";
+import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
 
 type BoardComponentProps = {
   boardId?: string | number;
 };
 export function BoardComponent({ boardId }: BoardComponentProps) {
-  if (boardId === undefined) return null;
-  const context = useContext(BoardContext);
-  if (!context) return null;
-  const { dispatch, state } = context;
   const navigate = useNavigate();
-  const [isEdiditingBoard, setIsEditingBoard] = useState<boolean>(true);
+  if (boardId === undefined) return null;
+
+  const boardContext = useContext(BoardContext);
+  if (!boardContext) return null;
+  const { dispatch, state } = boardContext;
+
+  const toastContext = useContext(ToastContext);
+  if (!toastContext) return null;
+  const { setToastMessage } = toastContext;
+
+  const [isEdiditingBoard, setIsEditingBoard] = useState<boolean>(false);
   const [inputBoardsValue, setInputBoardsValue] = useState<string>("");
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    console.log("state is calling!");
-  }, [state]);
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    // mac
-    if (event.key.toLowerCase() === "z" && event.metaKey && !event.shiftKey) {
-      console.log("undo mac");
-      dispatch({ type: "UNDO", payload: Number(boardId) });
-    }
-    // windows
-    if (event.key.toLowerCase() === "z" && event.ctrlKey && !event.shiftKey) {
-      console.log("undo windows");
-      dispatch({ type: "UNDO", payload: Number(boardId) });
-    }
-    // mac
-    if (event.key.toLowerCase() === "z" && event.metaKey && event.shiftKey) {
-      console.log("redo mac");
-      dispatch({ type: "REDO", payload: Number(boardId) });
-    }
-    // windows
-    if (event.key.toLowerCase() === "z" && event.ctrlKey && event.shiftKey) {
-      console.log("redo windows");
-      dispatch({ type: "REDO", payload: Number(boardId) });
-    }
-
-    if (event.key.toLowerCase() === "d" && event.ctrlKey) {
-      console.log(state.boardIds);
-      let nextBoardId =
-        state.boardIds.length > 0 ? Math.max(...state.boardIds) + 1 : 1;
-      if (boardId !== undefined && typeof boardId !== "string") {
-        dispatch({ type: "COPY", payload: { boardId, nextBoardId } });
-        navigate(`/boards/${nextBoardId}`);
-      }
-      console.log(event);
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [state.boardIds]);
   return (
     <>
       <div className="">
-        <h1>{state.boards[boardId].boardTitle}</h1>
+        <h1>{state.boards[boardId]?.boardTitle}</h1>
         <button
-          onClick={() => {
+          onClick={async () => {
             (dispatch({ type: "add_board", payload: Number(boardId) }),
               navigate("/boards"));
+            try {
+              await fakeRequest();
+            } catch (e) {
+              dispatch({ type: "ROLLBACK" });
+              navigate(`/boards/${boardId}`);
+              setToastMessage("failed to add the board");
+            }
           }}
         >
           create new board
         </button>
         <button
           onClick={async () => {
-            (dispatch({ type: "delete_board", payload: Number(boardId) }),
-              navigate("/boards"));
+            dispatch({ type: "delete_board", payload: Number(boardId) });
+            navigate("/boards");
             try {
               await fakeRequest();
             } catch (e) {
-              console.log("errrrrorr");
-              dispatch({ type: "UNDO", payload: Number(boardId) });
-              // dispatch({ type: "add_board", payload: Number(boardId) });
-              throw new Error("couldnt delete board");
+              dispatch({ type: "ROLLBACK" });
+              navigate(`/boards/${boardId}`);
+              setToastMessage("failed to delete the board");
             }
           }}
         >
           delete board
         </button>
         <div className={styles.boardCard}>
-          <p>{state.boards[boardId].boardTitle}</p>
+          <p>{state.boards[boardId]?.boardTitle}</p>
           {typeof boardId !== "string" && (
             <>
               <p>{state.boards[boardId].boardId}</p>
@@ -114,13 +83,19 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
                 onChange={(e) => setInputBoardsValue(e.target.value)}
               />
               <button
-                onClick={() => {
-                  if (typeof boardId !== "string")
-                    (dispatch({
-                      type: "rename_board",
-                      payload: { boardId, inputBoardsValue },
-                    }),
-                      setIsEditingBoard(false));
+                onClick={async () => {
+                  (dispatch({
+                    type: "rename_board",
+                    payload: { boardId, inputBoardsValue },
+                  }),
+                    setIsEditingBoard(false));
+                  try {
+                    await fakeRequest();
+                  } catch (e) {
+                    dispatch({ type: "ROLLBACK" });
+                    setToastMessage("failed to rename the board");
+                  }
+                  setInputBoardsValue("");
                 }}
               >
                 apply new board title
@@ -132,23 +107,11 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
               startTransition(() => {
                 dispatch({ type: "add_column", payload: Number(boardId) });
               });
-              const respectedColumnIds = state.columnIds.filter((el) => {
-                return state.columns[el].boardId === Number(boardId);
-              });
-              const latestColumn =
-                respectedColumnIds.length > 0
-                  ? Math.max(...respectedColumnIds) + 1
-                  : 0;
               try {
                 await fakeRequest();
               } catch (e) {
-                // dispatch({ type: "UNDO", payload: Number(boardId) });
-                dispatch({
-                  type: "delete_column",
-                  payload: Number(latestColumn),
-                });
-
-                throw new Error("couldnt add a column");
+                setToastMessage("failed to add the column");
+                dispatch({ type: "ROLLBACK" });
               }
             }}
           >

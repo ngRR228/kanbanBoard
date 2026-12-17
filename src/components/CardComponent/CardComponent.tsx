@@ -2,6 +2,8 @@ import React, { useContext, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
+import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
+import { fakeRequest } from "../../fakeBackend/app";
 
 type CardComponentProps = {
   columnId: number;
@@ -10,11 +12,14 @@ type CardComponentProps = {
 };
 
 export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
-  const context = useContext(BoardContext);
-  if (!context) return null;
+  const boardContext = useContext(BoardContext);
+  if (!boardContext) return null;
+  const { state, dispatch } = boardContext;
 
-  const { state, dispatch } = context;
-  if (!state) return null;
+  const toastContext = useContext(ToastContext);
+  if (!boardContext) return null;
+  const { setToastMessage } = toastContext;
+
   const [isEditingCard, setIsEditingCard] = useState(false);
   const [selectedCard, setSelectedCard] = useState<number>();
   const [inputCardValue, setInputCardValue] = useState("");
@@ -48,7 +53,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                 {state.cards[cardId].tagIds.map((tagId) => (
                   <div key={state.tags[tagId].tagId} className="w-10 h-5   ">
                     <button
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
                         dispatch({
                           type: "disassign_tag",
@@ -58,6 +63,13 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                             tagTitle: state.tags[tagId].tagTitle,
                           },
                         });
+                        try {
+                          await fakeRequest();
+                        } catch (e) {
+                          setToastMessage(
+                            "failed to disassign tag to the card",
+                          );
+                        }
                       }}
                       className=" cursor-pointer"
                     >
@@ -74,7 +86,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                     {state.tagIds.map((tagId) => (
                       <button
                         key={tagId}
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
                           dispatch({
                             type: "assign_tag",
@@ -84,6 +96,16 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                               tagTitle: state.tags[tagId].tagTitle,
                             },
                           });
+                          try {
+                            await fakeRequest();
+                          } catch (e) {
+                            dispatch({ type: "ROLLBACK" });
+                            console.log("asju");
+
+                            setToastMessage(
+                              "failed to  assign tag to the card",
+                            );
+                          }
                         }}
                       >
                         {state.tags[tagId].tagTitle}
@@ -125,7 +147,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                   />
 
                   <button
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
                       dispatch({
                         type: "rename_card",
@@ -134,6 +156,13 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
 
                       setIsEditingCard(false);
                       setInputCardValue("");
+
+                      try {
+                        await fakeRequest();
+                      } catch (e) {
+                        dispatch({ type: "ROLLBACK" });
+                        setToastMessage("failed to rename the card");
+                      }
                     }}
                   >
                     Apply new title
@@ -141,13 +170,19 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                 </div>
               )}
               <button
-                onClick={(e) => {
+                onClick={async (e) => {
                   e.stopPropagation();
 
                   dispatch({
                     type: "delete_card",
                     payload: cardId,
                   });
+                  try {
+                    await fakeRequest();
+                  } catch (e) {
+                    dispatch({ type: "ROLLBACK" });
+                    setToastMessage("failed to delete the card");
+                  }
                 }}
               >
                 Delete card

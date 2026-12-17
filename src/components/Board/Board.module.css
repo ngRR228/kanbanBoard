@@ -1,5 +1,13 @@
 .boardCard { display: flex; flex-direction: column; gap: 22px; }
 .board { width: 100%; }
+.boardCard > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.boardCard > div:first-child > input:first-child { flex: 1 1 220px; max-width: 420px; }
+.boardCard > div:first-child > ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.boardCard > div:first-child > ul > div { padding: 0; }
+.boardCard > div:first-child > ul > div > div { display: flex; align-items: center; gap: 6px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-muted); }
+.boardCard > div:first-child > ul > div > div > li { padding: 0 5px; }
+.boardCard > div:first-child > ul > div > div > button:last-child { padding: 5px 8px; color: var(--muted); background: transparent; font-size: 10px; }
+.boardCard > div:first-child > ul > div > div > button:last-child:hover { color: #d34b54; background: var(--surface); box-shadow: none; }
 .columns {
   display: flex;
   align-items: flex-start;
@@ -8,9 +16,11 @@
   width: 100%;
   padding: 0;
   overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-color: var(--border) transparent;
   list-style: none;
 }
-.columns > ul { flex: 0 0 290px; margin: 0; padding: 0; list-style: none; }
+.columns > ul { flex: 0 0 300px; margin: 0; padding: 0; list-style: none; }
 .columns > ul > li { list-style: none; }
 .boardCard > ul { margin: 0; padding: 0; }
 @media (max-width: 600px) { .columns { gap: 12px; } .columns > ul { flex-basis: 260px; } }

@@ -67,26 +67,24 @@ type DisassignTagType = {
   tagId: number;
   tagTitle: string;
 };
-// type AddTagType = {
-//         tagId: number ,
-//         inputValue: string
-// }
 
 export type Action =
   | { type: "delete_column"; payload: number }
   | { type: "delete_card"; payload: number }
   | { type: "delete_board"; payload: number }
   | { type: "add_card"; payload: number }
+  | { type: "add_10k_cards"; payload: number }
   | { type: "add_column"; payload: number }
   | { type: "add_board"; payload: number }
   | { type: "rename_board"; payload: RenameBoardType }
   | { type: "rename_column"; payload: RenameColumnType }
   | { type: "rename_card"; payload: RenameCardType }
   | { type: "drag_card"; payload: DragCardType }
-  | { type: "UNDO"; payload: number }
-  | { type: "REDO"; payload: number }
-  | { type: "COPY"; payload: CopyBoardType }
   | { type: "add_tag"; payload: string }
   | { type: "delete_tag"; payload: number }
   | { type: "assign_tag"; payload: AssignTagType }
-  | { type: "disassign_tag"; payload: DisassignTagType };
+  | { type: "disassign_tag"; payload: DisassignTagType }
+  | { type: "UNDO"; payload: number }
+  | { type: "REDO"; payload: number }
+  | { type: "COPY"; payload: CopyBoardType }
+  | { type: "ROLLBACK" };

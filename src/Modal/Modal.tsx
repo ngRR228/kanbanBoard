@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { BoardContext } from "../components/Shared/Context/BoardContext/BoardContext";
 import styles from "./Modal.module.css";
 
@@ -18,12 +18,22 @@ export default function Modal({
   const [showSetTitle, setShowSetTitle] = useState<boolean>(false);
   const [inputCardValue, setInputCardValue] = useState<string>("");
   const { state, dispatch } = context;
-  console.log(modalSelectedCard);
 
   if (cardId !== undefined) {
     const card = state.cards[cardId];
     if (!card) return null;
   }
+
+  const closeModalOnEsc = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setModalActive(false);
+    }
+  };
+  useEffect(() => {
+    window.addEventListener("keydown", closeModalOnEsc);
+
+    return () => window.removeEventListener("keydown", closeModalOnEsc);
+  }, []);
 
   return (
     <div

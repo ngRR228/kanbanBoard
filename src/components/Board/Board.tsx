@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, ViewTransition } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import styles from "./Board.module.css";
 import { ColumnComponent } from "../ColumnComponent/Column";
@@ -9,35 +9,20 @@ import type { TagType } from "../Shared/Types/TagType";
 
 export default function Board() {
   const { boardId } = useParams();
-
   useEffect(() => {
     localStorage.setItem("boardId", JSON.stringify(boardId));
   }, [boardId]);
 
   const context = useContext(BoardContext);
   if (!context) return null;
-  const { state } = context;
+  const { state, dispatch } = context;
 
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  // const filteredCards = !searchQuery
-  //   ? state.cardIds
-  //   : Object.values(state.cardIds).filter((el) => {
-  //       if (
-  //         state.cards[el].cardTitle
-  //           .toLocaleLowerCase()
-  //           .trim()
-  //           .includes(searchQuery.toLowerCase().trim())
-  //       ) {
-  //         return el;
-  //       }
-  //     });
 
   const [selectedTags, setSelectedTags] = useState<TagType[]>([
     // { tagId: 1, tagTitle: "mepw" },
   ]);
   const filteredCards = Object.values(state.cardIds).filter((el) => {
-    if (selectedTags.length <= 0) return true;
     const res =
       selectedTags.length > 0
         ? selectedTags.some((selectedTag) => {
@@ -50,12 +35,59 @@ export default function Board() {
         .toLocaleLowerCase()
         .trim()
         .includes(searchQuery.toLowerCase().trim()) &&
-      res
+      (selectedTags.length === 0 || res)
     ) {
-      return el;
+      return true;
     }
   });
 
+  const navigate = useNavigate();
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // mac
+    if (event.key.toLowerCase() === "z" && event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      console.log("undo mac");
+      dispatch({ type: "UNDO", payload: Number(boardId) });
+    }
+    if (event.key.toLowerCase() === "z" && event.metaKey && event.shiftKey) {
+      event.preventDefault();
+
+      console.log("redo mac");
+      dispatch({ type: "REDO", payload: Number(boardId) });
+    }
+    // ====
+    // windows
+    if (event.key.toLowerCase() === "z" && event.ctrlKey && !event.shiftKey) {
+      event.preventDefault();
+      console.log("undo windows");
+      dispatch({ type: "UNDO", payload: Number(boardId) });
+    }
+    if (event.key.toLowerCase() === "z" && event.ctrlKey && event.shiftKey) {
+      event.preventDefault();
+
+      console.log("redo windows");
+      dispatch({ type: "REDO", payload: Number(boardId) });
+    }
+    // ====
+    if (event.key.toLowerCase() === "d" && event.ctrlKey) {
+      event.preventDefault();
+
+      console.log(state.boardIds);
+      let nextBoardId =
+        state.boardIds.length > 0 ? Math.max(...state.boardIds) + 1 : 1;
+      // if (boardId !== undefined && typeof boardId !== "string") {
+      dispatch({ type: "COPY", payload: { boardId, nextBoardId } });
+      navigate(`/boards/${nextBoardId}`);
+      //  }
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [state.boardIds]);
   return (
     <>
       <div className={styles.boardCard}>

@@ -1,8 +1,10 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import { CardComponent } from "../CardComponent/CardComponent";
 import styles from "./Column.module.css";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
+import { fakeRequest } from "../../fakeBackend/app";
+import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
 
 type ColumnComponentProps = {
   columnId: number;
@@ -15,31 +17,57 @@ export function ColumnComponent({
   filteredCards,
   searchQuery,
 }: ColumnComponentProps) {
-  const context = useContext(BoardContext);
+  const boardCcontext = useContext(BoardContext);
+  if (!boardCcontext) return null;
+  const { state, dispatch } = boardCcontext;
+
+  const toastContext = useContext(ToastContext);
+  if (!toastContext) return null;
+  const { setToastMessage } = toastContext;
 
   const [isEditingColumn, setIsEditingColumn] = useState(false);
   const [inputColumnValue, setInputColumnValue] = useState("");
-  if (!context) return null;
-
-  const { state, dispatch } = context;
+  const [selectedColumnId, setSelectedColumnId] = useState<number>();
   const column = state.columns[columnId];
 
   if (!column) return null;
 
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key.toLowerCase() === "n") {
+      event.preventDefault();
+      dispatch({ type: "add_card", payload: selectedColumnId });
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => removeEventListener("keydown", handleKeyDown);
+  }, [selectedColumnId]);
+
   return (
     <div
-      className={styles.columns}
-      style={{ border: "4px solid red" }}
+      className={`${styles.columns} ${selectedColumnId === columnId ? styles.active : ""}`}
+      onClick={() => {
+        setSelectedColumnId(columnId);
+      }}
       onDragOver={(event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
       }}
       onDrop={(event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
-
         const cardId: number = Number(event.dataTransfer.getData("cardId"));
         dispatch({ type: "drag_card", payload: { cardId, columnId } });
       }}
     >
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelectedColumnId(null);
+        }}
+      >
+        reset N
+      </button>
       <ul>
         <li>{column.columnTitle}</li>
         <li>{column.columnId}</li>
@@ -60,7 +88,7 @@ export function ColumnComponent({
             />
 
             <button
-              onClick={() => {
+              onClick={async () => {
                 dispatch({
                   type: "rename_column",
                   payload: {
@@ -71,6 +99,15 @@ export function ColumnComponent({
 
                 setIsEditingColumn(false);
                 setInputColumnValue("");
+
+                try {
+                  await fakeRequest();
+                } catch (e) {
+                  dispatch({
+                    type: "ROLLBACK",
+                  });
+                  setToastMessage("failed to rename the column");
+                }
               }}
             >
               Apply new title
@@ -80,26 +117,51 @@ export function ColumnComponent({
 
         <li>
           <button
-            onClick={() =>
+            onClick={async () => {
               dispatch({
                 type: "delete_column",
                 payload: columnId,
-              })
-            }
+              });
+
+              try {
+                await fakeRequest();
+              } catch (e) {
+                dispatch({
+                  type: "ROLLBACK",
+                });
+                setToastMessage("failed to delete the column");
+              }
+            }}
           >
             Delete column
           </button>
         </li>
         <li>
           <button
-            onClick={() =>
+            onClick={async () => {
               dispatch({
                 type: "add_card",
                 payload: columnId,
-              })
-            }
+              });
+
+              try {
+                await fakeRequest();
+              } catch (e) {
+                dispatch({
+                  type: "ROLLBACK",
+                });
+                setToastMessage("failed to add the card");
+              }
+            }}
           >
             Add card
+          </button>
+          <button
+            onClick={() => {
+              dispatch({ type: "add_10k_cards", payload: columnId });
+            }}
+          >
+            add 10k cards
           </button>
         </li>
       </ul>

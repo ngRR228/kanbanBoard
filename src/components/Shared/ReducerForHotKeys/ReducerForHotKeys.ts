@@ -17,7 +17,9 @@ export const historyState = {
 export type HistoryAction =
   | { type: "UNDO"; payload: number }
   | { type: "REDO"; payload: number }
-  | { type: "COPY"; payload: CopyBoardType };
+  | { type: "COPY"; payload: CopyBoardType }
+  | { type: "ROLLBACK" };
+// | {type: "ROLLBACK" }
 
 export function historyReducer(
   historyState: HistoryStateType,
@@ -43,6 +45,20 @@ export function historyReducer(
     };
   }
 
+  if (action.type === "ROLLBACK") {
+    let copyHistoryStatePresent = { ...historyState.present };
+    let copyHistoryStatePast = [...historyState.past];
+    let copyHistoryStateFuture = [...historyState.future];
+    copyHistoryStatePast;
+    let latestPastAction = copyHistoryStatePast.pop();
+    copyHistoryStatePresent = latestPastAction;
+    return {
+      past: copyHistoryStatePast,
+      present: copyHistoryStatePresent,
+      future: copyHistoryStateFuture,
+    };
+  }
+
   if (action.type === "REDO") {
     if (historyState.future.length === 0) return historyState;
 
@@ -61,15 +77,8 @@ export function historyReducer(
       future: copyHistoryFuture,
     };
   }
-  // if (action.type === "ROLLBACK") {
-  //   let copyHistoryStatePresent = { ...historyState.present };
-  //   let copyHistoryStatePast = [...historyState.past];
-
-  // }
   if (action.type === "COPY") {
-    console.log("action", action.payload);
     const bothOldAndNext = action.payload;
-    console.log(bothOldAndNext.nextBoardId);
     const nextBoardId = bothOldAndNext.nextBoardId;
     let copyPast = [...historyState.past];
     let copyFuture = [...historyState.future];
@@ -84,8 +93,6 @@ export function historyReducer(
     let copyPresentCardIds = [...historyState.present.cardIds];
     let copyPresentCards = { ...historyState.present.cards };
 
-    console.log("next", bothOldAndNext.nextBoardId);
-
     // let newBoardId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentBoardIds) + 1 : 1
     copyPresentBoardIds = [...copyPresentBoardIds, nextBoardId];
     copyPresentBoards[nextBoardId] = {
@@ -95,7 +102,6 @@ export function historyReducer(
 
     let oldColumnId = 0;
     let newColumnIdToPass = 0;
-    console.log(copyPresentColumns);
     Object.values(copyPresentColumns).forEach((column) => {
       if (Number(action.payload.boardId) === column.boardId) {
         let newColumnId =

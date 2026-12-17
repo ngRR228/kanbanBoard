@@ -74,8 +74,6 @@ export function reducer(state: State, action: Action) {
   }
 
   if (action.type === "add_card") {
-    console.log(action.payload);
-
     let copyCard = { ...state.cards };
     let copyCardIds = [...state.cardIds];
     let copyCardTags = {};
@@ -91,10 +89,30 @@ export function reducer(state: State, action: Action) {
       tags: copyCardTags,
       tagIds: copyCardTagIds,
     };
-    console.log(state);
 
     return { ...state, cards: copyCard, cardIds: copyCardIds };
   }
+  if (action.type === "add_10k_cards") {
+    let copyCard = { ...state.cards };
+    let copyCardIds = [...state.cardIds];
+    let copyCardTags = {};
+    let copyCardTagIds = [];
+    for (let i = 0; i < 10000; i++) {
+      let meow = Object.values(copyCardIds) as number[];
+
+      let max = meow.length > 0 ? Math.max(...meow) + 1 : 1;
+      copyCardIds = [...copyCardIds, max];
+      copyCard[max] = {
+        columnId: action.payload,
+        cardId: max,
+        cardTitle: "new",
+        tags: copyCardTags,
+        tagIds: copyCardTagIds,
+      };
+    }
+    return { ...state, cards: copyCard, cardIds: copyCardIds };
+  }
+
   if (action.type === "add_column") {
     let copyColumnIds = [...state.columnIds];
     let arrayCopyColumnIds = Object.values(copyColumnIds) as number[];
@@ -115,14 +133,12 @@ export function reducer(state: State, action: Action) {
     const boardId = action.payload.boardId;
     let copyBoards = { ...state.boards };
     let copyBoard = { ...state.boards[boardId] };
-    console.log("workk");
 
     copyBoard.boardTitle = action.payload.inputBoardsValue;
     copyBoards[boardId] = {
       boardId: copyBoard.boardId,
       boardTitle: copyBoard.boardTitle,
     };
-    console.log(copyBoard[boardId]);
 
     return { ...state, boards: copyBoards };
   }
@@ -207,7 +223,6 @@ export function reducer(state: State, action: Action) {
     };
 
     let cardTags = { ...copyCard.tags };
-    console.log(cardTags);
     delete cardTags[tagId];
 
     let copyTgIds = [...copyCard.tagIds];
@@ -221,7 +236,6 @@ export function reducer(state: State, action: Action) {
       cards: { ...state.cards, [cardId]: copyCard },
     };
   }
-
   return state;
 }
 

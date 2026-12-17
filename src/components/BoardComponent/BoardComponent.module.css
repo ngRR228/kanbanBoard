@@ -2,14 +2,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 18px 20px;
+  gap: 10px;
+  padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
 .boardCard p { margin: 0; color: var(--muted); }
 .boardCard p:first-child { color: var(--text); font-weight: 700; }
+.boardCard p:first-child { font-size: 15px; }
+.boardCard p:nth-child(3) { color: var(--text); font-size: 20px; font-weight: 700; letter-spacing: -.025em; }
+.boardCard button { white-space: nowrap; }
 .boardCard input { flex: 1 1 160px; }
