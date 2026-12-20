@@ -6,7 +6,6 @@ export default function ToastComponent() {
   if (!toastContext) return null;
   const { toastMessage } = toastContext;
   const [isVisible, setIsVisible] = useState(true);
-  // fake backend  toast message , 10k cards btn , esc close modal ,  card hot key
 
   useEffect(() => {
     setIsVisible(true);

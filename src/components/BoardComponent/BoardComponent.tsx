@@ -23,6 +23,7 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
   const [isEdiditingBoard, setIsEditingBoard] = useState<boolean>(false);
   const [inputBoardsValue, setInputBoardsValue] = useState<string>("");
   const [isPending, startTransition] = useTransition();
+
   return (
     <>
       <div className="">

@@ -1,10 +1,10 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
 import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
 import { fakeRequest } from "../../fakeBackend/app";
-
+import styles from "./CardComponent.module.css";
 type CardComponentProps = {
   columnId: number;
   filteredCards: CardsType[] | number[];
@@ -27,16 +27,69 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
 
   const [modalActive, setModalActive] = useState(false);
   const [modalSelectedCard, setModalSelectedCard] = useState<number>();
+  //  console.log(filteredCards, "filteredCards");
+
+  const [scrollCount, setScrollCount] = useState(0);
+  const [cardsIndex, setCardsIndex] = useState<number[]>([]);
+  const [topHeight, setTopHeight] = useState<number>(0);
+  const [bottomHeight, setBottomHeight] = useState<number>(0);
+
+  const scrollY = useRef(window.scrollY);
+
+  const cardHeight = 200;
+  const totalHeight = filteredCards.length * cardHeight;
+  console.log(totalHeight);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      scrollY.current = window.scrollY;
+      setScrollCount((prev) => prev + 1);
+      const overscan = 5;
+      const cardOffset = Math.max(
+        0,
+        Math.floor(scrollY.current / cardHeight) - overscan,
+      );
+
+      const cardToRender =
+        Math.floor(window.innerHeight / cardHeight) * overscan;
+
+      const endIndex = cardOffset + cardToRender + overscan;
+
+      let idsToRender = [];
+
+      idsToRender = filteredCards.slice(cardOffset, endIndex);
+
+      console.log("ids", idsToRender);
+      console.log(cardOffset, "cardOffset");
+
+      const topH = Math.max(0, cardOffset * cardHeight);
+      const bottomH = Math.max(
+        0,
+        (filteredCards.length - endIndex) * cardHeight,
+      );
+      console.log(topH, "topH");
+      setTopHeight(topH);
+      setBottomHeight(bottomH);
+      setCardsIndex(idsToRender);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [filteredCards]);
 
   return (
-    <div>
-      <ul>
-        {filteredCards.map((el) => {
+    <>
+      <ul className={styles.cardList}>
+        <li style={{ height: topHeight }}></li>
+        {cardsIndex.map((el) => {
           const cardId = el;
           const card = state.cards[cardId];
           if (!card || card.columnId !== columnId) return null;
           return (
             <li
+              className={styles.card}
               onClick={() => {
                 setModalActive(!modalActive);
                 setModalSelectedCard(cardId);
@@ -48,10 +101,10 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                 event.dataTransfer.setData("cardId", String(cardId));
               }}
             >
+              <p>card tags:</p>
               <ul>
-                card tags:
                 {state.cards[cardId].tagIds.map((tagId) => (
-                  <div key={state.tags[tagId].tagId} className="w-10 h-5   ">
+                  <li key={state.tags[tagId].tagId} className="w-10 h-5   ">
                     <button
                       onClick={async (e) => {
                         e.stopPropagation();
@@ -76,10 +129,11 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
                       &times;
                     </button>
                     <p>{state.cards[cardId].tags[tagId].tagTitle} </p>
-                  </div>
+                  </li>
                 ))}
               </ul>
               <p>{card.cardTitle}</p>
+              <p>{card.cardId}</p>
               <span>
                 {showTags && (
                   <>
@@ -190,12 +244,14 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
             </li>
           );
         })}
-        <Modal
-          modalActive={modalActive}
-          setModalActive={setModalActive}
-          modalSelectedCard={modalSelectedCard}
-        />
+
+        <li style={{ height: bottomHeight }}></li>
       </ul>
-    </div>
+      <Modal
+        modalActive={modalActive}
+        setModalActive={setModalActive}
+        modalSelectedCard={modalSelectedCard}
+      />
+    </>
   );
 }

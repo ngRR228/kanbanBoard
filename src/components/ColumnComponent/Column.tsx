@@ -30,11 +30,11 @@ export function ColumnComponent({
   const [selectedColumnId, setSelectedColumnId] = useState<number>();
   const column = state.columns[columnId];
 
-  if (!column) return null;
-
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key.toLowerCase() === "n") {
+    if (event.key.toLowerCase() === "n" && selectedColumnId !== undefined) {
       event.preventDefault();
+      console.log("selectedColumnId", selectedColumnId);
+
       dispatch({ type: "add_card", payload: selectedColumnId });
     }
   };
@@ -44,12 +44,24 @@ export function ColumnComponent({
 
     return () => removeEventListener("keydown", handleKeyDown);
   }, [selectedColumnId]);
+  if (!column) return null;
+
+  // console.log(window.innerHeight);
+  // console.log(window.innerWidth);
 
   return (
     <div
+      onScroll={(e) => {
+        console.log(e.currentTarget.scrollTop);
+      }}
       className={`${styles.columns} ${selectedColumnId === columnId ? styles.active : ""}`}
       onClick={() => {
-        setSelectedColumnId(columnId);
+        console.log(columnId);
+
+        // setSelectedColumnId(columnId);
+        selectedColumnId !== undefined
+          ? setSelectedColumnId(undefined)
+          : setSelectedColumnId(columnId);
       }}
       onDragOver={(event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
