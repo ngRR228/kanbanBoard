@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
+import styles from "./ToastComponent.module.css";
 
 export default function ToastComponent() {
   const toastContext = useContext(ToastContext);
@@ -17,5 +18,5 @@ export default function ToastComponent() {
 
   console.log(isVisible);
 
-  return <>{isVisible && <div>test{toastMessage}</div>}</>;
+  return <>{isVisible && <div className={styles.toast}>{toastMessage}</div>}</>;
 }

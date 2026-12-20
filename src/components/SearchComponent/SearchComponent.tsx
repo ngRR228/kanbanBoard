@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { State } from "../Shared/Types/ReducerStateType";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { TagType } from "../Shared/Types/TagType";
@@ -20,9 +20,27 @@ export default function SearchComponent({
   setSelectedTags,
 }: SearchComponentProps) {
   const [isAddingNewTag, setIsAddingNewTag] = useState(false);
+  const inputRef = useRef(null);
+
   const context = useContext(BoardContext);
   const { dispatch } = context;
-  if (!state.tagIds || !state.tags) return null;
+
+  const inputFocus = (event: KeyboardEvent) => {
+    if (event.target instanceof HTMLInputElement) {
+      return;
+    }
+    if (event.key === "/") {
+      event.preventDefault();
+      setSearchQuery("");
+
+      inputRef.current.focus();
+    }
+  };
+  useEffect(() => {
+    window.addEventListener("keydown", inputFocus);
+
+    return () => window.removeEventListener("keydown", inputFocus);
+  }, []);
 
   const tagIdsArray =
     selectedTags.length > 0 ? selectedTags.map((tag) => tag.tagId) : [];
@@ -41,9 +59,12 @@ export default function SearchComponent({
   const queryTagsIds =
     selectedTags.length > 0 ? JSON.parse(tagQuery).filter((t) => t.tagId) : [];
 
+  if (!state.tagIds || !state.tags) return null;
+
   return (
     <div className="">
       <input
+        ref={inputRef}
         type="text"
         value={searchQuery}
         onChange={(e) => {

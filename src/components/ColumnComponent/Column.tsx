@@ -31,10 +31,14 @@ export function ColumnComponent({
   const column = state.columns[columnId];
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (
+      event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement
+    ) {
+      return;
+    }
     if (event.key.toLowerCase() === "n" && selectedColumnId !== undefined) {
       event.preventDefault();
-      console.log("selectedColumnId", selectedColumnId);
-
       dispatch({ type: "add_card", payload: selectedColumnId });
     }
   };
@@ -45,9 +49,6 @@ export function ColumnComponent({
     return () => removeEventListener("keydown", handleKeyDown);
   }, [selectedColumnId]);
   if (!column) return null;
-
-  // console.log(window.innerHeight);
-  // console.log(window.innerWidth);
 
   return (
     <div
@@ -72,14 +73,14 @@ export function ColumnComponent({
         dispatch({ type: "drag_card", payload: { cardId, columnId } });
       }}
     >
-      <button
+      {/* <button
         onClick={(e) => {
           e.stopPropagation();
           setSelectedColumnId(null);
         }}
       >
         reset N
-      </button>
+      </button> */}
       <ul>
         <li>{column.columnTitle}</li>
         <li>{column.columnId}</li>
