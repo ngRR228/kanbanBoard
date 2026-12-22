@@ -52,9 +52,6 @@ export function ColumnComponent({
 
   return (
     <div
-      onScroll={(e) => {
-        console.log(e.currentTarget.scrollTop);
-      }}
       className={`${styles.columns} ${selectedColumnId === columnId ? styles.active : ""}`}
       onClick={() => {
         console.log(columnId);
@@ -73,14 +70,6 @@ export function ColumnComponent({
         dispatch({ type: "drag_card", payload: { cardId, columnId } });
       }}
     >
-      {/* <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setSelectedColumnId(null);
-        }}
-      >
-        reset N
-      </button> */}
       <ul>
         <li>{column.columnTitle}</li>
         <li>{column.columnId}</li>

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
@@ -25,57 +25,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
 
   const [modalActive, setModalActive] = useState(false);
   const [modalSelectedCard, setModalSelectedCard] = useState<number>();
-  //  console.log(filteredCards, "filteredCards");
 
-  // const [cardsIndex, setCardsIndex] = useState<number[]>([]);
-  // const [topHeight, setTopHeight] = useState<number>(0);
-  // const [bottomHeight, setBottomHeight] = useState<number>(0);
-
-  // const scrollY = useRef(window.scrollY);
-
-  // const cardHeight = 200;
-  // const totalHeight = filteredCards.length * cardHeight;
-  // console.log(totalHeight);
-
-  // useEffect(() => {
-  //   const handleScroll = () => {
-  //     scrollY.current = window.scrollY;
-  //     const overscan = 5;
-  //     const cardOffset = Math.max(
-  //       0,
-  //       Math.floor(scrollY.current / cardHeight) - overscan,
-  //     );
-  //     // overscan
-  //     const cardToRender =
-  //       Math.floor(window.innerHeight / cardHeight) * state.cardIds.length;
-
-  //     const endIndex = cardOffset + cardToRender + overscan;
-
-  //     let idsToRender = [];
-
-  //     idsToRender = filteredCards.slice(cardOffset, endIndex);
-
-  //     console.log("ids", idsToRender);
-  //     console.log(cardOffset, "cardOffset");
-
-  //     const topH = Math.max(0, cardOffset * cardHeight);
-  //     const bottomH = Math.max(
-  //       0,
-  //       (filteredCards.length - endIndex) * cardHeight,
-  //     );
-  //     console.log(topH, "topH");
-  //     setTopHeight(topH);
-  //     setBottomHeight(bottomH);
-  //     setCardsIndex(idsToRender);
-  //   };
-
-  //   handleScroll();
-
-  //   window.addEventListener("scroll", handleScroll);
-  //   return () => window.removeEventListener("scroll", handleScroll);
-  // }, [filteredCards]);
-
-  // const [scrollTop, setScrolltop] = useState(0);
   const [cardIndexes, setCardsIndexes] = useState(filteredCards.slice(0, 12));
 
   const [topHeight, setTopHeight] = useState<number>(0);
@@ -104,7 +54,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
     setCardsIndexes(visibleCards);
 
     const topH = startIndex * cardHeight;
-    const bottomH = (filteredCards.length - endIndex) * cardHeight;
+    const bottomH = filteredCards.length - endIndex * cardHeight;
     setTopHeight(topH);
     setBottomHeight(bottomH);
   }

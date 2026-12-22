@@ -56,9 +56,15 @@ export default function SearchComponent({
     selectedTags.length > 0 ? setSelectedTags(JSON.parse(tagQuery)) : [];
   }, []);
 
+  console.log(selectedTags);
+
   const queryTagsIds =
     selectedTags.length > 0 ? JSON.parse(tagQuery).filter((t) => t.tagId) : [];
+  console.log(queryTagsIds);
 
+  // useEffect(() => {
+  //   localStorage.setItem("tags", JSON.parse(queryTagsIds));
+  // }, []);
   if (!state.tagIds || !state.tags) return null;
 
   return (
