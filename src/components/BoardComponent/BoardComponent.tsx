@@ -14,7 +14,6 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
   if (boardId === undefined) return null;
 
   let boardContext = useContext(BoardContext);
-  boardContext = undefined;
   if (!boardContext) return null;
   const { dispatch, state } = boardContext;
 

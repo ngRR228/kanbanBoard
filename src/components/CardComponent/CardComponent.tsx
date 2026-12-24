@@ -64,7 +64,6 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
     setTopHeight(0);
     setBottomHeight(Math.max(0, filteredCards.length - 12) * cardHeight);
   }, [filteredCards]);
-  console.log(cardIndexes);
 
   if (!boardContext || !state) return null;
 

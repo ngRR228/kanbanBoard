@@ -47,6 +47,13 @@ export default function Modal({
         <div className="">
           {modalSelectedCard !== undefined && (
             <>
+              {state.cards[modalSelectedCard].tagIds.map((tagId) => (
+                <div className="">
+                  <h3>tags:</h3>
+                  <p>{state.cards[modalSelectedCard].tags[tagId].tagId}</p>
+                  <p>{state.cards[modalSelectedCard].tags[tagId].tagTitle}</p>
+                </div>
+              ))}
               <p onClick={() => setModalActive(false)}>&times;</p>
               <p>{state.cards[modalSelectedCard].cardTitle}</p>
               <p>{state.cards[modalSelectedCard].cardId}</p>

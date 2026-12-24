@@ -88,6 +88,13 @@ export default function Board() {
 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [state.boardIds]);
+
+  // const channel = new BroadcastChannel("meow");
+  // channel.postMessage("meow recieved");
+
+  // channel.addEventListener("message", (event) => {
+  //   console.log(event.data);
+  // });
   return (
     <>
       <div className={styles.boardCard}>

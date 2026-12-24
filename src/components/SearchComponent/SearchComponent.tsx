@@ -50,17 +50,17 @@ export default function SearchComponent({
   }, [searchParams, selectedTags]);
 
   const tagQuery = searchParams.get("tags");
-  console.log(tagQuery);
+  //console.log(tagQuery);
 
   useEffect(() => {
     selectedTags.length > 0 ? setSelectedTags(JSON.parse(tagQuery)) : [];
   }, []);
 
-  console.log(selectedTags);
+  //console.log(selectedTags);
 
   const queryTagsIds =
     selectedTags.length > 0 ? JSON.parse(tagQuery).filter((t) => t.tagId) : [];
-  console.log(queryTagsIds);
+  //console.log(queryTagsIds);
 
   // useEffect(() => {
   //   localStorage.setItem("tags", JSON.parse(queryTagsIds));

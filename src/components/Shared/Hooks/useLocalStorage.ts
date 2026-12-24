@@ -1,28 +1,20 @@
-
-
-
 import { useEffect, useState } from "react";
 import type { HistoryStateType } from "../ReducerForHotKeys/ReducerForHotKeys";
 
 export function useLocalStorage(key: string, historyState: HistoryStateType) {
-
-  const[debounceState , setDebounceState] = useState<HistoryStateType>()
+  const [debounceState, setDebounceState] = useState<HistoryStateType>();
 
   useEffect(() => {
-const timer = setTimeout(() => {
-  setDebounceState(historyState)
-}, 100);
+    const timer = setTimeout(() => {
+      setDebounceState(historyState);
+    }, 300);
 
-  return () => clearTimeout(timer)
+    return () => clearTimeout(timer);
+  }, [key, historyState]);
 
-  }, [key , historyState])
+  useEffect(() => {
+    if (!debounceState) return;
 
-
-useEffect(() => {
-
-  if(!debounceState) return;
-
-localStorage.setItem(key , JSON.stringify(debounceState))
-
-}, [debounceState])
+    localStorage.setItem(key, JSON.stringify(debounceState));
+  }, [debounceState]);
 }

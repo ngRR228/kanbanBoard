@@ -1,4 +1,11 @@
-import { createContext, useReducer, type ReactNode } from "react";
+import {
+  createContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { State } from "../../Types/ReducerStateType";
 import type { BoardContextType } from "../../Types/ContextBoardType";
 import type { Action } from "../../Types/ReducerStateType";
@@ -236,8 +243,28 @@ export function reducer(state: State, action: Action) {
       cards: { ...state.cards, [cardId]: copyCard },
     };
   }
+  if (action.type === "SYNC") {
+    console.log(action.payload);
+    const newState = action.payload;
+    const copyPast = [...newState.past];
+    const copyFuture = [...newState.future];
+    const copyPrsent = { ...newState.present };
+    return {
+      ...state,
+      past: copyPast,
+      present: copyPrsent,
+      future: copyFuture,
+    };
+  }
   return state;
 }
+
+//const channel = new BroadcastChannel(historyState.present);
+// channel.postMessage(historyState.present);
+
+// channel.addEventListener("message", (event) => {
+//   console.log(event.data);
+// });
 
 export default function BoardProvider({ children }: BoardProviderProps) {
   const [state, dispatch] = useReducer(
@@ -245,15 +272,39 @@ export default function BoardProvider({ children }: BoardProviderProps) {
     historyState,
     (historyState) => {
       const saved = localStorage.getItem("reducer");
-
       return saved ? (JSON.parse(saved) as HistoryStateType) : historyState;
     },
   );
+  const [newState, setNewState] = useState<HistoryStateType>(state);
+  //const islocal = useRef(false);
+  useEffect(() => {
+    const channel = new BroadcastChannel("my-channel");
+    channel.postMessage(state);
 
-  useLocalStorage("reducer", state);
+    channel.addEventListener("message", (event) => {
+      console.log(event.data);
 
+      setNewState(event.data);
+
+      // dispatch({
+      //   type: "SYNC",
+      //   payload: event.data,
+      // });
+    });
+
+    // return () => {
+    //   channel.close();
+    //   // removeEVEnt
+    // };
+  }, [state]);
+
+  // useEffect(() => {
+  //   console.log("sync");
+  // }, [newState]);
+
+  useLocalStorage("reducer", newState);
   return (
-    <BoardContext.Provider value={{ state: state.present, dispatch }}>
+    <BoardContext.Provider value={{ state: newState.present, dispatch }}>
       {children}
     </BoardContext.Provider>
   );

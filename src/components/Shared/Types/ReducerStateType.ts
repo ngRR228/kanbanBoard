@@ -1,3 +1,5 @@
+import type { HistoryStateType } from "../ReducerForHotKeys/ReducerForHotKeys";
+
 export interface BoardsType {
   boardId: number;
   boardTitle: string;
@@ -87,4 +89,5 @@ export type Action =
   | { type: "UNDO"; payload: number }
   | { type: "REDO"; payload: number }
   | { type: "COPY"; payload: CopyBoardType }
-  | { type: "ROLLBACK" };
+  | { type: "ROLLBACK" }
+  | { type: "SYNC"; payload: HistoryStateType };
