@@ -7,102 +7,115 @@ type ModalProps = {
   setModalActive: React.Dispatch<React.SetStateAction<boolean>>;
   modalSelectedCard: number | undefined;
 };
+
 export default function Modal({
   modalActive,
   setModalActive,
   modalSelectedCard,
 }: ModalProps) {
-  const cardId = modalSelectedCard;
   const context = useContext(BoardContext);
-  if (!context) return null;
-  const [showSetTitle, setShowSetTitle] = useState<boolean>(false);
-  const [inputCardValue, setInputCardValue] = useState<string>("");
-  const { state, dispatch } = context;
+  const [showSetTitle, setShowSetTitle] = useState(false);
+  const [inputCardValue, setInputCardValue] = useState("");
+  const card =
+    context && modalSelectedCard !== undefined
+      ? context.state.cards[modalSelectedCard]
+      : undefined;
 
-  if (cardId !== undefined) {
-    const card = state.cards[cardId];
-    if (!card) return null;
-  }
-
-  const closeModalOnEsc = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      setModalActive(false);
-    }
-  };
   useEffect(() => {
-    window.addEventListener("keydown", closeModalOnEsc);
+    if (!modalActive) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setModalActive(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [modalActive, setModalActive]);
 
-    return () => window.removeEventListener("keydown", closeModalOnEsc);
-  }, []);
+  if (!context || !card) return null;
 
   return (
     <div
       className={`${styles.modal} ${modalActive ? styles.modal_active : ""}`}
+      aria-hidden={!modalActive}
       onClick={() => setModalActive(false)}
     >
-      <div
+      <section
         className={styles.modal__content}
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal={modalActive}
+        aria-labelledby="card-modal-title"
+        onClick={(event) => event.stopPropagation()}
       >
-        <div className="">
-          {modalSelectedCard !== undefined && (
-            <>
-              {state.cards[modalSelectedCard].tagIds.map((tagId) => (
-                <div className="">
-                  <h3>tags:</h3>
-                  <p>{state.cards[modalSelectedCard].tags[tagId].tagId}</p>
-                  <p>{state.cards[modalSelectedCard].tags[tagId].tagTitle}</p>
-                </div>
-              ))}
-              <p onClick={() => setModalActive(false)}>&times;</p>
-              <p>{state.cards[modalSelectedCard].cardTitle}</p>
-              <p>{state.cards[modalSelectedCard].cardId}</p>
-              <button
-                onClick={() => {
-                  setShowSetTitle(!showSetTitle);
-                }}
-              >
-                rename card
-              </button>
-              <button
-                onClick={() => {
-                  if (cardId !== undefined)
-                    dispatch({
-                      type: "delete_card",
-                      payload: cardId,
-                    });
-                  setModalActive(false);
-                }}
-              >
-                delete card
-              </button>
-            </>
+        <button
+          className={styles.close}
+          type="button"
+          aria-label="Close card details"
+          onClick={() => setModalActive(false)}
+        >
+          &times;
+        </button>
+        <h2 id="card-modal-title" className={styles.title}>
+          {card.cardTitle}
+        </h2>
+        <p className={styles.cardId}>Card {card.cardId}</p>
+
+        <section className={styles.tags} aria-label="Card tags">
+          <h3>Tags</h3>
+          {card.tagIds.length ? (
+            <ul>
+              {card.tagIds.map((tagId) => {
+                const tag = context.state.tags[tagId];
+                if (!tag) return null;
+                return <li key={tagId}>{tag.tagTitle}</li>;
+              })}
+            </ul>
+          ) : (
+            <p>No tags assigned</p>
           )}
-          {showSetTitle && (
-            <div className="">
-              <input
-                type="text"
-                value={inputCardValue}
-                onChange={(e) => setInputCardValue(e.target.value)}
-              />
-              <button
-                onClick={() => {
-                  if (cardId !== undefined) {
-                    dispatch({
-                      type: "rename_card",
-                      payload: { cardId, inputCardValue },
-                    });
-                    setInputCardValue("");
-                    setShowSetTitle(false);
-                  }
-                }}
-              >
-                apply new title
-              </button>
-            </div>
-          )}
+        </section>
+
+        <div className={styles.actions}>
+          <button type="button" onClick={() => setShowSetTitle((shown) => !shown)}>
+            Rename card
+          </button>
+          <button
+            type="button"
+            className={styles.deleteButton}
+            onClick={() => {
+              context.dispatch({ type: "delete_card", payload: card.cardId });
+              setModalActive(false);
+            }}
+          >
+            Delete card
+          </button>
         </div>
-      </div>
+
+        {showSetTitle && (
+          <form
+            className={styles.renameForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              context.dispatch({
+                type: "rename_card",
+                payload: { cardId: card.cardId, inputCardValue },
+              });
+              setInputCardValue("");
+              setShowSetTitle(false);
+            }}
+          >
+            <label htmlFor="card-title-input">New title</label>
+            <input
+              id="card-title-input"
+              autoFocus
+              type="text"
+              value={inputCardValue}
+              onChange={(event) => setInputCardValue(event.target.value)}
+            />
+            <button type="submit" disabled={!inputCardValue.trim()}>
+              Apply new title
+            </button>
+          </form>
+        )}
+      </section>
     </div>
   );
 }

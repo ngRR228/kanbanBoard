@@ -33,6 +33,8 @@ export function CardComponent({
   const [cardIndexes, setCardsIndexes] = useState(filteredCards.slice(0, 12));
 
   const [topHeight, setTopHeight] = useState<number>(0);
+  // The virtualizer assumes every row has the same outer height. Keep this in
+  // sync with .card's fixed, border-box height and remove list item margins.
   const cardHeight = 200;
 
   const [bottomHeight, setBottomHeight] = useState<number>(
@@ -44,16 +46,10 @@ export function CardComponent({
   function handleScroll(event: React.UIEvent<HTMLUListElement>) {
     const element = event.currentTarget;
     const currentScrollTop = element.scrollTop;
-    console.log(currentScrollTop, "currentScrollTop");
-
-    //  setScrollBottom()
-
     const startIndex = Math.max(
       0,
       Math.floor(currentScrollTop / cardHeight - 10),
     );
-    console.log("startIndex", startIndex);
-
     const endIndex = Math.min(
       filteredCards.length,
       Math.ceil((currentScrollTop + element.clientHeight) / cardHeight) + 10,
@@ -96,11 +92,7 @@ export function CardComponent({
         ref={listRef}
         className={styles.cardList}
         onScroll={(event) => handleScroll(event)}
-        style={{
-          height: "400px",
-          overflowY: "auto",
-          border: "1px solid black",
-        }}
+        style={{ height: "400px" }}
       >
         <li style={{ height: topHeight }}></li>
         {cardIndexes.map((el) => {
@@ -117,7 +109,6 @@ export function CardComponent({
               onClick={() => {
                 setModalActive(!modalActive);
                 setModalSelectedCard(cardId);
-                console.log("card is opem");
               }}
               key={cardId}
               draggable

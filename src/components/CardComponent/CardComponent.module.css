@@ -1,17 +1,26 @@
 .cardList {
-  display: grid;
-  gap: 8px;
+  display: block;
   margin: 8px 0 0;
   padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   list-style: none;
 }
 
+.cardList > li {
+  box-sizing: border-box;
+  margin: 0;
+}
+
 .card {
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   min-width: 0;
+  height: 200px;
   margin: 0;
   padding: 9px;
   border: 1px solid var(--border);
@@ -20,6 +29,7 @@
   box-shadow: 0 1px 1px rgba(9, 30, 66, 0.16);
   list-style: none;
   cursor: grab;
+  overflow: hidden;
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 
