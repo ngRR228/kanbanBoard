@@ -120,7 +120,10 @@ export default function Board() {
                     <ViewTransition>
                       <li>
                         <ColumnComponent
-                          filteredCards={filteredCards}
+                          filteredCards={filteredCards.filter(
+                            (cardId) =>
+                              state.cards[cardId]?.columnId === columnId,
+                          )}
                           searchQuery={searchQuery}
                           key={columnId}
                           columnId={columnId}

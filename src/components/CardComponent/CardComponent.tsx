@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
@@ -7,11 +7,15 @@ import { fakeRequest } from "../../fakeBackend/app";
 import styles from "./CardComponent.module.css";
 type CardComponentProps = {
   columnId: number;
-  filteredCards: CardsType[] | number[];
+  filteredCards: number[];
   searchQuery: string;
 };
 
-export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
+export function CardComponent({
+  searchQuery,
+  columnId,
+  filteredCards,
+}: CardComponentProps) {
   const boardContext = useContext(BoardContext);
   const { state, dispatch } = boardContext;
 
@@ -29,9 +33,13 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
   const [cardIndexes, setCardsIndexes] = useState(filteredCards.slice(0, 12));
 
   const [topHeight, setTopHeight] = useState<number>(0);
-  const [bottomHeight, setBottomHeight] = useState<number>(0);
-
   const cardHeight = 200;
+
+  const [bottomHeight, setBottomHeight] = useState<number>(
+    Math.max(0, filteredCards.length - 12) * cardHeight,
+  );
+
+  const listRef = useRef<HTMLUListElement>(null);
 
   function handleScroll(event: React.UIEvent<HTMLUListElement>) {
     const element = event.currentTarget;
@@ -39,6 +47,7 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
     console.log(currentScrollTop, "currentScrollTop");
 
     //  setScrollBottom()
+
     const startIndex = Math.max(
       0,
       Math.floor(currentScrollTop / cardHeight - 10),
@@ -54,22 +63,37 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
     setCardsIndexes(visibleCards);
 
     const topH = startIndex * cardHeight;
-    const bottomH = filteredCards.length - endIndex * cardHeight;
+    const bottomH = (filteredCards.length - endIndex) * cardHeight;
     setTopHeight(topH);
     setBottomHeight(bottomH);
   }
 
   useEffect(() => {
-    setCardsIndexes(filteredCards.slice(0, 12));
-    setTopHeight(0);
-    setBottomHeight(Math.max(0, filteredCards.length - 12) * cardHeight);
+    const scrollTop = listRef.current?.scrollTop ?? 0;
+
+    const startIndex = Math.max(0, Math.floor(scrollTop / cardHeight - 10));
+
+    const endIndex = Math.min(
+      filteredCards.length,
+      Math.ceil(
+        (scrollTop + (listRef.current?.clientHeight ?? 400)) / cardHeight,
+      ) + 10,
+    );
+
+    setCardsIndexes(filteredCards.slice(startIndex, endIndex));
+    setTopHeight(startIndex * cardHeight);
+    setBottomHeight((filteredCards.length - endIndex) * cardHeight);
   }, [filteredCards]);
 
+  useEffect(() => {
+    listRef.current?.scrollTo(0, 0);
+  }, [searchQuery]);
   if (!boardContext || !state) return null;
 
   return (
     <>
       <ul
+        ref={listRef}
         className={styles.cardList}
         onScroll={(event) => handleScroll(event)}
         style={{
@@ -82,7 +106,8 @@ export function CardComponent({ columnId, filteredCards }: CardComponentProps) {
         {cardIndexes.map((el) => {
           const cardId = el;
           const card = state.cards[cardId];
-          if (!card || card.columnId !== columnId) return null;
+          //   if (!card || card.columnId !== columnId) return null;
+          if (!card) return null;
           return (
             <li
               className={styles.card}

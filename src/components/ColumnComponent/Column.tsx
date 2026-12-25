@@ -2,13 +2,13 @@ import { useContext, useEffect, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import { CardComponent } from "../CardComponent/CardComponent";
 import styles from "./Column.module.css";
-import type { CardsType } from "../Shared/Types/ReducerStateType";
+//import type { CardsType } from "../Shared/Types/ReducerStateType";
 import { fakeRequest } from "../../fakeBackend/app";
 import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
 
 type ColumnComponentProps = {
   columnId: number;
-  filteredCards: CardsType[] | number[];
+  filteredCards: number[];
   searchQuery: string;
 };
 

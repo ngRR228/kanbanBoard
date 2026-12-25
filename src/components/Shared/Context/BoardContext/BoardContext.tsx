@@ -280,7 +280,9 @@ export default function BoardProvider({ children }: BoardProviderProps) {
   useEffect(() => {
     const channel = new BroadcastChannel("my-channel");
     channel.postMessage(state);
-
+    // понять как обновить state потому что это данные которые должны меняться это основа
+    // у меня setNewState и state раздельно друг от друга
+    //при изменении newState state должен меняться тоже
     channel.addEventListener("message", (event) => {
       console.log(event.data);
 
