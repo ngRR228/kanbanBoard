@@ -2,7 +2,6 @@ import {
   createContext,
   useEffect,
   useReducer,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -280,29 +279,12 @@ export default function BoardProvider({ children }: BoardProviderProps) {
   useEffect(() => {
     const channel = new BroadcastChannel("my-channel");
     channel.postMessage(state);
-    // понять как обновить state потому что это данные которые должны меняться это основа
-    // у меня setNewState и state раздельно друг от друга
-    //при изменении newState state должен меняться тоже
     channel.addEventListener("message", (event) => {
       console.log(event.data);
 
       setNewState(event.data);
-
-      // dispatch({
-      //   type: "SYNC",
-      //   payload: event.data,
-      // });
     });
-
-    // return () => {
-    //   channel.close();
-    //   // removeEVEnt
-    // };
   }, [state]);
-
-  // useEffect(() => {
-  //   console.log("sync");
-  // }, [newState]);
 
   useLocalStorage("reducer", newState);
   return (
