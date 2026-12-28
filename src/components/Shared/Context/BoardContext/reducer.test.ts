@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 
 import { reducer } from "./BoardContext";
 import type { State } from "../../Types/ReducerStateType";
@@ -47,36 +47,158 @@ const initialState: State = {
   tagIds: [1, 2],
 };
 
-// "add_card"
-test("добавить карточку", () => {
-  const action: Action = { type: "add_card", payload: 1 };
-  const result = reducer(initialState, action);
-  expect(initialState.cardIds.length + 1).toBe(result.cardIds.length);
-  expect(result.cards[result.cardIds.length].cardTitle).toBe("new");
-  expect(result.cards[result.cardIds.length].columnId).toBe(action.payload);
+describe("card actions", () => {
+  test("добавить карточку", () => {
+    const action: Action = { type: "add_card", payload: 1 };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(initialState).toEqual(copyInitialState);
+    expect(initialState.cardIds.length + 1).toBe(result.cardIds.length);
+    expect(result.cards[result.cardIds.length].cardTitle).toBe("new");
+    expect(result.cards[result.cardIds.length].columnId).toBe(action.payload);
+  });
+  // "delete_card"
+  test("удалить карточку", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = { type: "delete_card", payload: 1 };
+    expect(copyInitialState).toEqual(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.cardIds.length).toBe(initialState.cardIds.length - 1);
+    expect(result.cards[action.payload]).toBeUndefined();
+  });
+
+  // "rename_card"
+  test("переименовать карточку", () => {
+    const action: Action = {
+      type: "rename_card",
+      payload: { cardId: 3, inputCardValue: "new title" },
+    };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.cardIds.length).toBe(result.cardIds.length);
+    expect(result.cards[action.payload.cardId].cardTitle).toBe("new title");
+  });
+  //"add_10k_cards"
+  test("добавить 10 000 карточек", () => {
+    const action: Action = { type: "add_10k_cards", payload: 2 };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.cardIds.length + 10000).toBe(result.cardIds.length);
+    expect(result.columns[action.payload].columnId).toBe(action.payload);
+    const newCardIds = result.cardIds.slice(initialState.cardIds.length);
+    expect(newCardIds.length).toBe(10000);
+    expect(new Set(result.cardIds).size).toBe(result.cardIds.length);
+  });
+
+  test("переместить карточку", () => {
+    const action: Action = {
+      type: "drag_card",
+      payload: { cardId: 1, columnId: 1 },
+    };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.cards[action.payload.cardId].columnId).toEqual(
+      action.payload.columnId,
+    );
+    expect(result.cards[action.payload.cardId].columnId).toEqual(
+      result.columns[action.payload.columnId].columnId,
+    );
+  });
 });
 
-// "delete_card"
-test("удалить карточку", () => {
-  const action: Action = { type: "delete_card", payload: 1 };
-  const result = reducer(initialState, action);
-  expect(result.cardIds.length).toBe(initialState.cardIds.length - 1);
-  expect(result.cards[action.payload]).toBeUndefined();
+describe("column actions", () => {
+  test("добавить колонну", () => {
+    const action: Action = { type: "add_column", payload: 1 };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.columnIds.length + 1).toEqual(result.columnIds.length);
+    expect(result.columns[result.columnIds.length - 1].boardId).toEqual(
+      action.payload,
+    );
+  });
+  //   | { type: "rename_column"; payload: RenameColumnType }
+  it("переименовать колонну", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = {
+      type: "rename_column",
+      payload: { columnId: 1, inputColumnValue: "meow" },
+    };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.columns[action.payload.columnId].columnTitle).toBe("meow");
+    expect(result.columns[action.payload.columnId].columnId).toEqual(
+      action.payload.columnId,
+    );
+  });
 });
 
-// "rename_card"
-test("переименовать карточку", () => {
-  const action: Action = {
-    type: "rename_card",
-    payload: { cardId: 3, inputCardValue: "normalization" },
-  };
-  const result = reducer(initialState, action);
-  expect(initialState.cardIds.length).toBe(result.cardIds.length);
-  expect(initialState.cards[action.payload.cardId].cardTitle).toBe(
-    result.cards[action.payload.cardId].cardTitle,
-  );
+describe("board actions", () => {
+  //{ type: "add_board"; payload: number }
+
+  test("добавить доску", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = { type: "add_board", payload: 1 };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.boardIds.length + 1).toEqual(result.boardIds.length);
+    expect(result.boards[result.boardIds.length].boardTitle).toBe("new board");
+    expect(result.boards[initialState.boardIds.length + 1].boardId).toEqual(
+      result.boardIds.length,
+    );
+  });
+
+  //   | { type: "delete_board"; payload: number }
+  test("удалить доску", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = { type: "delete_board", payload: 1 };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.boardIds.length - 1).toEqual(result.boardIds.length);
+    expect(result.boards[action.payload]).toBeUndefined();
+  });
+
+  // { type: "rename_board"; payload: RenameBoardType }
+
+  test("переименовать доску", () => {
+    const action: Action = {
+      type: "rename_board",
+      payload: { boardId: 1, inputBoardsValue: "new" },
+    };
+    const copyInitialState = structuredClone(initialState);
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.boards[action.payload.boardId].boardTitle).toBe("new");
+    expect(initialState.boardIds.length).toEqual(result.boardIds.length);
+  });
 });
-// "add_10k_cards"
-// test("добавить 10 000 карточек", () => {
-//     const result = reducer()
-// })
+
+// | { type: "add_tag"; payload: string }
+// | { type: "delete_tag"; payload: number }
+// | { type: "assign_tag"; payload: AssignTagType }
+// | { type: "disassign_tag"; payload: DisassignTagType }
+// | { type: "UNDO"; payload: number }
+// | { type: "REDO"; payload: number }
+// | { type: "COPY"; payload: CopyBoardType }
+// | { type: "ROLLBACK" }
+// | { type: "SYNC"; payload: HistoryStateType };\\
+
+// test("переместить карточку", () => {
+//   const action: Action = {
+//     type: "drag_card",
+//     payload: { cardId: 1, columnId: 1 },
+//   };
+//   const copyInitialState = structuredClone(initialState);
+//   const result = reducer(initialState, action);
+//   expect(copyInitialState).toEqual(initialState);
+//   expect(result.cards[action.payload.cardId].columnId).toEqual(
+//     action.payload.columnId,
+//   );
+//   expect(result.cards[action.payload.cardId].columnId).toEqual(
+//     result.columns[action.payload.columnId].columnId,
+//   );
+// });
