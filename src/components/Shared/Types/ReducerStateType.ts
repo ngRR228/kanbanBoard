@@ -89,5 +89,5 @@ export type Action =
   | { type: "UNDO"; payload: number }
   | { type: "REDO"; payload: number }
   | { type: "COPY"; payload: CopyBoardType }
-  | { type: "ROLLBACK" }
-  | { type: "SYNC"; payload: HistoryStateType };
+  | { type: "ROLLBACK" };
+//| { type: "SYNC"; payload: HistoryStateType };

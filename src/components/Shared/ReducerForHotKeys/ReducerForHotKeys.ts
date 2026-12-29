@@ -50,7 +50,8 @@ export function historyReducer(
     let copyHistoryStatePast = [...historyState.past];
     let copyHistoryStateFuture = [...historyState.future];
     copyHistoryStatePast;
-    let latestPastAction = copyHistoryStatePast.pop();
+    let last = copyHistoryStatePast.pop();
+    let latestPastAction = last !== undefined ? last : copyHistoryStatePresent;
     copyHistoryStatePresent = latestPastAction;
     return {
       past: copyHistoryStatePast,

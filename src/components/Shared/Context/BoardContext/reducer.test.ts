@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "vitest";
+import { describe, expect, it, test, vi } from "vitest";
 
 import { reducer } from "./BoardContext";
 import type { State } from "../../Types/ReducerStateType";
@@ -175,30 +175,54 @@ describe("board actions", () => {
     expect(result.boards[action.payload.boardId].boardTitle).toBe("new");
     expect(initialState.boardIds.length).toEqual(result.boardIds.length);
   });
+
+  //  payload: { boardId: 1, nextBoardId: 1 },
 });
 
-// | { type: "add_tag"; payload: string }
-// | { type: "delete_tag"; payload: number }
-// | { type: "assign_tag"; payload: AssignTagType }
-// | { type: "disassign_tag"; payload: DisassignTagType }
-// | { type: "UNDO"; payload: number }
-// | { type: "REDO"; payload: number }
-// | { type: "COPY"; payload: CopyBoardType }
-// | { type: "ROLLBACK" }
-// | { type: "SYNC"; payload: HistoryStateType };\\
+describe("tag actions", () => {
+  test("добавить тег", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = { type: "add_tag", payload: "new value" };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(initialState.tagIds.length + 1).toEqual(result.tagIds.length);
+    expect(result.tags[result.tagIds.length].tagTitle).toBe("new value");
+  });
 
-// test("переместить карточку", () => {
-//   const action: Action = {
-//     type: "drag_card",
-//     payload: { cardId: 1, columnId: 1 },
-//   };
-//   const copyInitialState = structuredClone(initialState);
-//   const result = reducer(initialState, action);
-//   expect(copyInitialState).toEqual(initialState);
-//   expect(result.cards[action.payload.cardId].columnId).toEqual(
-//     action.payload.columnId,
-//   );
-//   expect(result.cards[action.payload.cardId].columnId).toEqual(
-//     result.columns[action.payload.columnId].columnId,
-//   );
-// });
+  test("удалить тег", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = { type: "delete_tag", payload: 1 };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.tags[action.payload]).toBeUndefined();
+    expect(initialState.tagIds.length).toEqual(result.tagIds.length + 1);
+    expect(result.tagIds).not.contain(action.payload);
+  });
+
+  test("назначить тег", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = {
+      type: "assign_tag",
+      payload: { cardId: 1, tagId: 1, tagTitle: "frontend" },
+    };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.cards[action.payload.cardId].tagIds).toContain(
+      action.payload.tagId,
+    );
+    expect(result.tagIds).toContain(action.payload.tagId);
+  });
+
+  test("снять тег", () => {
+    const copyInitialState = structuredClone(initialState);
+    const action: Action = {
+      type: "disassign_tag",
+      payload: { cardId: 1, tagId: 1, tagTitle: "frontend" },
+    };
+    const result = reducer(initialState, action);
+    expect(copyInitialState).toEqual(initialState);
+    expect(result.cards[action.payload.cardId].tagIds).not.contain(
+      action.payload.tagId,
+    );
+  });
+});

@@ -242,19 +242,19 @@ export function reducer(state: State, action: Action) {
       cards: { ...state.cards, [cardId]: copyCard },
     };
   }
-  if (action.type === "SYNC") {
-    console.log(action.payload);
-    const newState = action.payload;
-    const copyPast = [...newState.past];
-    const copyFuture = [...newState.future];
-    const copyPrsent = { ...newState.present };
-    return {
-      ...state,
-      past: copyPast,
-      present: copyPrsent,
-      future: copyFuture,
-    };
-  }
+  // if (action.type === "SYNC") {
+  //   console.log(action.payload);
+  //   const newState = action.payload;
+  //   const copyPast = [...newState.past];
+  //   const copyFuture = [...newState.future];
+  //   const copyPrsent = { ...newState.present };
+  //   return {
+  //     ...state,
+  //     past: copyPast,
+  //     present: copyPrsent,
+  //     future: copyFuture,
+  //   };
+  // }
   return state;
 }
 
