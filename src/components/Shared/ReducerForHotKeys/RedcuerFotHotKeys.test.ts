@@ -105,40 +105,107 @@ const historyState = {
 
 // !!!!!!!!!!!!!!!!
 describe("history actions", () => {
-  test("отменить действие", () => {
-    const copyHistoryState = structuredClone(historyState);
+  test("отменить действие с прошлым", () => {
+    const stateWithPast = {
+      past: [past],
+      present: initialState,
+      future: [future],
+    };
+    const copyHistoryStateWithPast = structuredClone(stateWithPast);
     const action: HistoryAction = {
       type: "UNDO",
       payload: 1,
     };
-    const result = historyReducer(historyState, action);
-    expect(copyHistoryState).toEqual(historyState);
+    const result = historyReducer(stateWithPast, action);
+    expect(copyHistoryStateWithPast).toEqual(stateWithPast);
+    expect(stateWithPast.past.length).toEqual(result.past.length + 1);
+    expect(stateWithPast.past).toBeDefined();
+    expect(result.present).toStrictEqual(
+      stateWithPast.past[stateWithPast.past.length - 1],
+    );
+    expect(stateWithPast.present).toStrictEqual(
+      result.future[result.future.length - 1],
+    );
+    expect(copyHistoryStateWithPast.future.length + 1).toEqual(
+      result.future.length,
+    );
   });
 
-  test("вернуть отмененное действие", () => {
-    const copyHistoryState = structuredClone(historyState);
+  test("отменить действие без прошлого", () => {
+    const stateWithNoPast = {
+      past: [],
+      present: initialState,
+      future: [future],
+    };
+    const copyHistoryStateWithNoPast = structuredClone(stateWithNoPast);
+    const action: HistoryAction = {
+      type: "UNDO",
+      payload: 1,
+    };
+    const result = historyReducer(stateWithNoPast, action);
+    expect(copyHistoryStateWithNoPast).toEqual(stateWithNoPast);
+    expect(result).toStrictEqual(copyHistoryStateWithNoPast);
+    expect(result).toStrictEqual(historyState);
+  });
+
+  test("вернуть отмененное действие с будущим", () => {
+    const stateWithFuture = {
+      past: [past],
+      present: initialState,
+      future: [future],
+    };
+    const copyHistoryStateWithFuture = structuredClone(stateWithFuture);
     const action: HistoryAction = {
       type: "REDO",
       payload: 1,
     };
-    const result = historyReducer(historyState, action);
-    expect(copyHistoryState).toEqual(historyState);
-  });
-  test("скопировать текущую доску", () => {
-    let nextBoardId =
-      historyState.present.boardIds.length > 0
-        ? Math.max(...historyState.present.boardIds) + 1
-        : 1;
-    const copyHistoryState = structuredClone(historyState);
-    const action: HistoryAction = {
-      type: "COPY",
-      payload: { boardId: 1, nextBoardId: nextBoardId },
-    };
+    const result = historyReducer(stateWithFuture, action);
 
-    const result = historyReducer(historyState, action);
-    expect(copyHistoryState).toEqual(historyState);
+    expect(copyHistoryStateWithFuture).toEqual(stateWithFuture);
+    expect(result.past.length).toEqual(stateWithFuture.past.length + 1);
+    expect(result.future.length).toEqual(stateWithFuture.future.length - 1);
+    expect(result.past[result.past.length - 1]).toStrictEqual(
+      stateWithFuture.present,
+    );
+    expect(result.present).toStrictEqual(
+      stateWithFuture.future[stateWithFuture.future.length - 1],
+    );
+  });
+
+  test("вернуть отмененное действие без будущего", () => {
+    const stateWithNoFuture = {
+      past: [past],
+      present: initialState,
+      future: [],
+    };
+    const copyHistoryStateWithNoFuture = structuredClone(stateWithNoFuture);
+    const action: HistoryAction = {
+      type: "REDO",
+      payload: 1,
+    };
+    const result = historyReducer(stateWithNoFuture, action);
+
+    expect(copyHistoryStateWithNoFuture).toEqual(stateWithNoFuture);
+    expect(result).toStrictEqual(copyHistoryStateWithNoFuture);
+  });
+
+  describe("COPY BOARD", () => {
+    test("скопировать текущую доску", () => {
+      let nextBoardId =
+        historyState.present.boardIds.length > 0
+          ? Math.max(...historyState.present.boardIds) + 1
+          : 1;
+      const copyHistoryState = structuredClone(historyState);
+      const action: HistoryAction = {
+        type: "COPY",
+        payload: { boardId: 1, nextBoardId: nextBoardId },
+      };
+      const result = historyReducer(historyState, action);
+      expect(copyHistoryState).toEqual(historyState);
+    });
   });
 });
+
 // =================
 
 describe("ROLLBACK", () => {

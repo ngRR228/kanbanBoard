@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, ViewTransition } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import styles from "./Board.module.css";
@@ -107,9 +107,7 @@ export default function Board() {
         />
 
         <div className={styles.board}>
-          <ViewTransition>
-            <BoardComponent boardId={boardId} />
-          </ViewTransition>
+          <BoardComponent boardId={boardId} />
         </div>
         <ul>
           <li className={styles.columns}>
@@ -117,19 +115,17 @@ export default function Board() {
               (columnId) =>
                 state.columns[columnId].boardId === Number(boardId) && (
                   <ul key={columnId}>
-                    <ViewTransition>
-                      <li>
-                        <ColumnComponent
-                          filteredCards={filteredCards.filter(
-                            (cardId) =>
-                              state.cards[cardId]?.columnId === columnId,
-                          )}
-                          searchQuery={searchQuery}
-                          key={columnId}
-                          columnId={columnId}
-                        />
-                      </li>
-                    </ViewTransition>
+                    <li>
+                      <ColumnComponent
+                        filteredCards={filteredCards.filter(
+                          (cardId) =>
+                            state.cards[cardId]?.columnId === columnId,
+                        )}
+                        searchQuery={searchQuery}
+                        key={columnId}
+                        columnId={columnId}
+                      />
+                    </li>
                   </ul>
                 ),
             )}

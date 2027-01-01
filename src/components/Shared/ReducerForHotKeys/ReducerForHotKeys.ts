@@ -79,77 +79,76 @@ export function historyReducer(
     };
   }
   if (action.type === "COPY") {
-    const bothOldAndNext = action.payload;
-    const nextBoardId = bothOldAndNext.nextBoardId;
-    let copyPast = [...historyState.past];
-    let copyFuture = [...historyState.future];
-    let copyPresent = { ...historyState.present };
+    if (action.type === "COPY") {
+      const bothOldAndNext = action.payload;
+      const nextBoardId = bothOldAndNext.nextBoardId;
 
-    let copyPresentBoardIds = [...historyState.present.boardIds];
-    let copyPresentBoards = { ...historyState.present.boards };
+      let copyPresent = { ...historyState.present };
 
-    let copyPresentColumnIds = [...historyState.present.columnIds];
-    let copyPresentColumns = { ...historyState.present.columns };
+      let copyPresentBoardIds = [...copyPresent.boardIds];
+      let copyPresentBoards = { ...copyPresent.boards };
 
-    let copyPresentCardIds = [...historyState.present.cardIds];
-    let copyPresentCards = { ...historyState.present.cards };
+      let copyPresentColumnIds = [...copyPresent.columnIds];
+      let copyPresentColumns = { ...copyPresent.columns };
 
-    // let newBoardId = copyPresentBoardIds.length > 0 ?  Math.max(...copyPresentBoardIds) + 1 : 1
-    copyPresentBoardIds = [...copyPresentBoardIds, nextBoardId];
-    copyPresentBoards[nextBoardId] = {
-      boardId: nextBoardId,
-      boardTitle: `dublicate of ${action.payload.boardId}`,
-    };
+      let copyPresentCardIds = [...copyPresent.cardIds];
+      let copyPresentCards = { ...copyPresent.cards };
 
-    let oldColumnId = 0;
-    let newColumnIdToPass = 0;
-    Object.values(copyPresentColumns).forEach((column) => {
-      if (Number(action.payload.boardId) === column.boardId) {
-        let newColumnId =
-          copyPresentBoardIds.length > 0
-            ? Math.max(...copyPresentColumnIds) + 1
-            : 1;
-        copyPresentColumnIds = [...copyPresentColumnIds, newColumnId];
+      copyPresentBoardIds = [...copyPresentBoardIds, nextBoardId];
 
-        copyPresentColumns[newColumnId] = {
-          ...column,
-          boardId: nextBoardId,
-          columnId: newColumnId,
-        };
-        oldColumnId = column.columnId;
-        newColumnIdToPass = newColumnId;
-      }
-    });
+      copyPresentBoards[nextBoardId] = {
+        boardId: nextBoardId,
+        boardTitle: `Duplicate of ${action.payload.boardId}`,
+      };
 
-    Object.values(copyPresentCards).forEach((card) => {
-      if (card.columnId === oldColumnId) {
-        let newCardId =
-          copyPresentBoardIds.length > 0
-            ? Math.max(...copyPresentCardIds) + 1
-            : 1;
-        copyPresentCardIds = [...copyPresentCardIds, newCardId];
+      const columnMap = new Map<number, number>();
 
-        copyPresentCards[newCardId] = {
-          ...card,
-          columnId: newColumnIdToPass,
-          cardId: newCardId,
-          cardTitle: "hahhhah",
-        };
-      }
-    });
-    return {
-      past: copyPast,
-      present: {
-        ...copyPresent,
-        boardIds: copyPresentBoardIds,
-        boards: copyPresentBoards,
-        columns: copyPresentColumns,
-        columnIds: copyPresentColumnIds,
-        cards: copyPresentCards,
-        cardIds: copyPresentCardIds,
-      },
-      future: copyFuture,
-    };
+      Object.values(copyPresentColumns).forEach((column) => {
+        if (Number(action.payload.boardId) === column.boardId) {
+          let newColumnId = Math.max(0, ...copyPresentColumnIds) + 1;
+
+          copyPresentColumnIds = [...copyPresentColumnIds, newColumnId];
+
+          copyPresentColumns[newColumnId] = {
+            ...column,
+            boardId: nextBoardId,
+            columnId: newColumnId,
+          };
+
+          columnMap.set(column.columnId, newColumnId);
+        }
+      });
+
+      Object.values(copyPresentCards).forEach((card) => {
+        const newColumnId = columnMap.get(card.columnId);
+
+        if (newColumnId !== undefined) {
+          let newCardId = Math.max(0, ...copyPresentCardIds) + 1;
+
+          copyPresentCardIds = [...copyPresentCardIds, newCardId];
+
+          copyPresentCards[newCardId] = {
+            ...card,
+            columnId: newColumnId,
+            cardId: newCardId,
+          };
+        }
+      });
+
+      return {
+        past: [...historyState.past, historyState.present],
+        present: {
+          ...copyPresent,
+          boardIds: copyPresentBoardIds,
+          boards: copyPresentBoards,
+          columns: copyPresentColumns,
+          columnIds: copyPresentColumnIds,
+          cards: copyPresentCards,
+          cardIds: copyPresentCardIds,
+        },
+        future: [],
+      };
+    }
   }
   const newPresent = reducer(historyState.present, action);
   return {
