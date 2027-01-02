@@ -76,10 +76,10 @@ export default function Board() {
       console.log(state.boardIds);
       let nextBoardId =
         state.boardIds.length > 0 ? Math.max(...state.boardIds) + 1 : 1;
-      // if (boardId !== undefined && typeof boardId !== "string") {
-      dispatch({ type: "COPY", payload: { boardId, nextBoardId } });
-      navigate(`/boards/${nextBoardId}`);
-      //  }
+      if (typeof boardId === "string") {
+        dispatch({ type: "COPY", payload: { boardId, nextBoardId } });
+        navigate(`/boards/${nextBoardId}`);
+      }
     }
   };
 
@@ -113,7 +113,7 @@ export default function Board() {
           <li className={styles.columns}>
             {state.columnIds.map(
               (columnId) =>
-                state.columns[columnId].boardId === Number(boardId) && (
+                state.columns[columnId]?.boardId === Number(boardId) && (
                   <ul key={columnId}>
                     <li>
                       <ColumnComponent

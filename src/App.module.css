@@ -1,5 +1,6 @@
 .light,
 .dark {
+  --danger: #a23c41;
   --page: #f6f7f9;
   --surface: #ffffff;
   --surface-muted: #f0f2f5;
@@ -19,6 +20,7 @@
 }
 
 .dark {
+  --danger: #ffa6ac;
   --page: #15171c;
   --surface: #1d2027;
   --surface-muted: #242831;

@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
-import type { CardsType } from "../Shared/Types/ReducerStateType";
 import Modal from "../../Modal/Modal";
 import { ToastContext } from "../Shared/Context/ToastContext/ToastContext";
 import { fakeRequest } from "../../fakeBackend/app";
@@ -13,19 +12,16 @@ type CardComponentProps = {
 
 export function CardComponent({
   searchQuery,
-  columnId,
   filteredCards,
 }: CardComponentProps) {
   const boardContext = useContext(BoardContext);
-  const { state, dispatch } = boardContext;
 
   const toastContext = useContext(ToastContext);
-  const { setToastMessage } = toastContext;
 
   const [isEditingCard, setIsEditingCard] = useState(false);
   const [selectedCard, setSelectedCard] = useState<number>();
   const [inputCardValue, setInputCardValue] = useState("");
-  const [showTags, setShowTags] = useState(false);
+  const [tagPickerCard, setTagPickerCard] = useState<number>();
 
   const [modalActive, setModalActive] = useState(false);
   const [modalSelectedCard, setModalSelectedCard] = useState<number>();
@@ -84,7 +80,9 @@ export function CardComponent({
   useEffect(() => {
     listRef.current?.scrollTo(0, 0);
   }, [searchQuery]);
-  if (!boardContext || !state) return null;
+  if (!boardContext || !toastContext) return null;
+  const { state, dispatch } = boardContext;
+  const { setToastMessage } = toastContext;
 
   return (
     <>
@@ -116,10 +114,9 @@ export function CardComponent({
                 event.dataTransfer.setData("cardId", String(cardId));
               }}
             >
-              <p>card tags:</p>
-              <ul>
+              <ul className={styles.labels}>
                 {state.cards[cardId].tagIds.map((tagId) => (
-                  <li key={state.tags[tagId].tagId} className="w-10 h-5   ">
+                  <li key={state.tags[tagId]?.tagId}>
                     <button
                       onClick={async (e) => {
                         e.stopPropagation();
@@ -139,50 +136,46 @@ export function CardComponent({
                           );
                         }
                       }}
-                      className=" cursor-pointer"
+                      aria-label={`Remove ${state.tags[tagId]?.tagTitle}`}
                     >
                       &times;
                     </button>
-                    <p>{state.cards[cardId].tags[tagId].tagTitle} </p>
+                    <p>{state.cards[cardId].tags[tagId]?.tagTitle} </p>
                   </li>
                 ))}
               </ul>
-              <p>{card.cardTitle}</p>
-              <p>{card.cardId}</p>
-              <span>
-                {showTags && (
-                  <>
-                    {state.tagIds.map((tagId) => (
-                      <button
-                        key={tagId}
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          dispatch({
-                            type: "assign_tag",
-                            payload: {
-                              cardId: cardId,
-                              tagId: state.tags[tagId].tagId,
-                              tagTitle: state.tags[tagId].tagTitle,
-                            },
-                          });
-                          try {
-                            await fakeRequest();
-                          } catch (e) {
-                            dispatch({ type: "ROLLBACK" });
-                            console.log("asju");
+              <p className={styles.title}>{card.cardTitle}</p>
+              <p className={styles.id}>Card {card.cardId}</p>
+              {tagPickerCard === cardId && (
+                <div className={styles.picker}>
+                  {state.tagIds.map((tagId) => (
+                    <button
+                      key={tagId}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        dispatch({
+                          type: "assign_tag",
+                          payload: {
+                            cardId: cardId,
+                            tagId: state.tags[tagId].tagId,
+                            tagTitle: state.tags[tagId].tagTitle,
+                          },
+                        });
+                        try {
+                          await fakeRequest();
+                        } catch (e) {
+                          dispatch({ type: "ROLLBACK" });
+                          console.log("asju");
 
-                            setToastMessage(
-                              "failed to  assign tag to the card",
-                            );
-                          }
-                        }}
-                      >
-                        {state.tags[tagId].tagTitle}
-                      </button>
-                    ))}
-                  </>
-                )}
-              </span>
+                          setToastMessage("failed to  assign tag to the card");
+                        }
+                      }}
+                    >
+                      {state.tags[tagId].tagTitle}
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -195,16 +188,19 @@ export function CardComponent({
                 Rename card
               </button>
               <button
+                aria-expanded={tagPickerCard === cardId}
                 onClick={(e) => {
                   e.stopPropagation();
 
-                  !showTags ? setShowTags(true) : setShowTags(false);
+                  setTagPickerCard(
+                    tagPickerCard === cardId ? undefined : cardId,
+                  );
                 }}
               >
-                assign tag
+                Assign tag
               </button>
               {selectedCard === cardId && isEditingCard && (
-                <div>
+                <div className={styles.rename}>
                   <input
                     type="text"
                     value={inputCardValue}

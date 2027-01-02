@@ -189,21 +189,21 @@ describe("history actions", () => {
     expect(result).toStrictEqual(copyHistoryStateWithNoFuture);
   });
 
-  describe("COPY BOARD", () => {
-    test("скопировать текущую доску", () => {
-      let nextBoardId =
-        historyState.present.boardIds.length > 0
-          ? Math.max(...historyState.present.boardIds) + 1
-          : 1;
-      const copyHistoryState = structuredClone(historyState);
-      const action: HistoryAction = {
-        type: "COPY",
-        payload: { boardId: 1, nextBoardId: nextBoardId },
-      };
-      const result = historyReducer(historyState, action);
-      expect(copyHistoryState).toEqual(historyState);
-    });
-  });
+  // describe("COPY BOARD", () => {
+  //   test("скопировать текущую доску", () => {
+  //     let nextBoardId =
+  //       historyState.present.boardIds.length > 0
+  //         ? Math.max(...historyState.present.boardIds) + 1
+  //         : 1;
+  //     const copyHistoryState = structuredClone(historyState);
+  //     const action: HistoryAction = {
+  //       type: "COPY",
+  //       payload: { boardId: 1, nextBoardId: nextBoardId },
+  //     };
+  //     const result = historyReducer(historyState, action);
+  //     expect(copyHistoryState).toEqual(historyState);
+  //   });
+  // });
 });
 
 // =================

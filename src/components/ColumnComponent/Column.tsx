@@ -70,7 +70,7 @@ export function ColumnComponent({
         dispatch({ type: "drag_card", payload: { cardId, columnId } });
       }}
     >
-      <ul>
+      <ul className={styles.columnControls}>
         <li>{column.columnTitle}</li>
         <li>{column.columnId}</li>
 

@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 
 export default function Boards() {
+  console.log("Boards rendered");
   const boardContext = useContext(BoardContext);
   if (!boardContext) return null;
   const { state, dispatch } = boardContext;
@@ -19,6 +20,11 @@ export default function Boards() {
           <ul key={id}>
             <li>{state.boards[id].boardId}</li>
             <li>{state.boards[id].boardTitle}</li>
+            <button
+              onClick={() => dispatch({ type: "delete_board", payload: id })}
+            >
+              delete
+            </button>
             <Link to={`/boards/${id}`}>click</Link>
           </ul>
         ))}

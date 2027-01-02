@@ -20,9 +20,10 @@ export default function SearchComponent({
   setSelectedTags,
 }: SearchComponentProps) {
   const [isAddingNewTag, setIsAddingNewTag] = useState(false);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const context = useContext(BoardContext);
+  if (!context) return null;
   const { dispatch } = context;
 
   const inputFocus = (event: KeyboardEvent) => {
@@ -32,8 +33,7 @@ export default function SearchComponent({
     if (event.key === "/") {
       event.preventDefault();
       setSearchQuery("");
-
-      inputRef.current.focus();
+      inputRef.current?.focus();
     }
   };
   useEffect(() => {
@@ -53,19 +53,22 @@ export default function SearchComponent({
   //console.log(tagQuery);
 
   useEffect(() => {
-    selectedTags.length > 0 ? setSelectedTags(JSON.parse(tagQuery)) : [];
+    if (typeof tagQuery === "string")
+      selectedTags.length > 0 ? setSelectedTags(JSON.parse(tagQuery)) : [];
   }, []);
 
   //console.log(selectedTags);
 
   const queryTagsIds =
-    selectedTags.length > 0 ? JSON.parse(tagQuery).filter((t) => t.tagId) : [];
-  //console.log(queryTagsIds);
-
+    selectedTags.length > 0 && typeof tagQuery === "string"
+      ? JSON.parse(tagQuery).filter((t: TagType) => t.tagId)
+      : [];
   // useEffect(() => {
   //   localStorage.setItem("tags", JSON.parse(queryTagsIds));
   // }, []);
   if (!state.tagIds || !state.tags) return null;
+
+  console.log("queryTagsIds", queryTagsIds);
 
   return (
     <div className="">
@@ -97,8 +100,8 @@ export default function SearchComponent({
 
       <ul>
         {state.tagIds
-          .filter((t) => {
-            return queryTagsIds.map((ti) => {
+          .filter((t: number) => {
+            return queryTagsIds.map((ti: TagType) => {
               return state.tags[t].tagTitle.includes(ti.tagTitle);
             });
           })

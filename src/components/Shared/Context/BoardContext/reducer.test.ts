@@ -1,4 +1,4 @@
-import { describe, expect, it, test, vi } from "vitest";
+import { describe, expect, it, test } from "vitest";
 
 import { reducer } from "./BoardContext";
 import type { State } from "../../Types/ReducerStateType";
@@ -160,6 +160,14 @@ describe("board actions", () => {
     expect(copyInitialState).toEqual(initialState);
     expect(initialState.boardIds.length - 1).toEqual(result.boardIds.length);
     expect(result.boards[action.payload]).toBeUndefined();
+    const boardsColumnsBefore = initialState.columnIds.filter(
+      (el) => initialState.columns[el].boardId === action.payload,
+    );
+    const boardsColumnsAfter = result.columnIds.filter(
+      (el) => result.columns[el].boardId === action.payload,
+    );
+    expect(boardsColumnsBefore.length).toBeGreaterThan(0);
+    expect(boardsColumnsAfter).toHaveLength(0);
   });
 
   // { type: "rename_board"; payload: RenameBoardType }
@@ -169,10 +177,11 @@ describe("board actions", () => {
       type: "rename_board",
       payload: { boardId: 1, inputBoardsValue: "new" },
     };
+    let boardId = Number(action.payload.boardId);
     const copyInitialState = structuredClone(initialState);
     const result = reducer(initialState, action);
     expect(copyInitialState).toEqual(initialState);
-    expect(result.boards[action.payload.boardId].boardTitle).toBe("new");
+    expect(result.boards[boardId].boardTitle).toBe("new");
     expect(initialState.boardIds.length).toEqual(result.boardIds.length);
   });
 

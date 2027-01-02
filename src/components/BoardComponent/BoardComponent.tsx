@@ -1,4 +1,4 @@
-import { useContext, useState, useTransition } from "react";
+import { useContext, useState } from "react";
 import { BoardContext } from "../Shared/Context/BoardContext/BoardContext";
 import styles from "./BoardComponent.module.css";
 import { useNavigate } from "react-router";
@@ -23,13 +23,13 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
 
   const [isEdiditingBoard, setIsEditingBoard] = useState<boolean>(false);
   const [inputBoardsValue, setInputBoardsValue] = useState<string>("");
-  const [isPending, startTransition] = useTransition();
+  // const [isPending, startTransition] = useTransition();
 
   return (
     <>
       <div className="">
         <ErrorBoundary>
-          <h1>{state.boards[boardId]?.boardTitle}</h1>
+          <h1>{state.boards[Number(boardId)]?.boardTitle}</h1>
           <button
             onClick={async () => {
               (dispatch({ type: "add_board", payload: Number(boardId) }),
@@ -61,9 +61,10 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
             delete board
           </button>
           <div className={styles.boardCard}>
-            <p>{state.boards[boardId]?.boardTitle}</p>
+            {/* <p>{state.boards[boardId]?.boardTitle}</p> */}
             {typeof boardId !== "string" && (
               <>
+                <p>{state.boards[boardId]?.boardTitle}</p>
                 <p>{state.boards[boardId].boardId}</p>
                 <p>{state.boards[boardId].boardTitle}</p>
               </>
@@ -107,9 +108,9 @@ export function BoardComponent({ boardId }: BoardComponentProps) {
             )}
             <button
               onClick={async () => {
-                startTransition(() => {
-                  dispatch({ type: "add_column", payload: Number(boardId) });
-                });
+                //   startTransition(() => {
+                dispatch({ type: "add_column", payload: Number(boardId) });
+                //    });
                 try {
                   await fakeRequest();
                 } catch (e) {

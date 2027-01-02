@@ -23,15 +23,39 @@ export const BoardContext = createContext<BoardContextType | null>(null);
 export function reducer(state: State, action: Action) {
   if (action.type === "delete_board") {
     let copyBoards = { ...state.boards };
-    for (const board of Object.values(copyBoards)) {
-      if (board.boardId === action.payload) {
-        delete copyBoards[board.boardId];
-      }
-    }
     let copyBoardIds = [...state.boardIds];
+    let copyColumns = { ...state.columns };
+    let copyColumnIds = [...state.columnIds];
+    let copyCards = { ...state.cards };
+    let copyCardIds = [...state.cardIds];
+
+    delete copyBoards[action.payload];
+
+    let boardsColumnIds = copyColumnIds.filter(
+      (el) => copyColumns[el].boardId === action.payload,
+    );
+    boardsColumnIds.forEach((id) => delete copyColumns[id]);
+    copyColumnIds = copyColumnIds.filter((id) => !boardsColumnIds.includes(id));
+    console.log(copyColumnIds);
+
     copyBoardIds = copyBoardIds.filter((id) => id !== action.payload);
 
-    return { ...state, boards: copyBoards, boardIds: copyBoardIds };
+    let columnsCardIds = copyCardIds.filter((el) =>
+      boardsColumnIds.includes(copyCards[el].columnId),
+    );
+    copyCardIds = copyCardIds.filter((el) => !columnsCardIds.includes(el));
+    columnsCardIds.forEach((id) => delete copyCards[id]);
+    console.log(columnsCardIds);
+
+    return {
+      ...state,
+      boards: copyBoards,
+      boardIds: copyBoardIds,
+      columnIds: copyColumnIds,
+      columns: copyColumns,
+      cardIds: copyCardIds,
+      cards: copyCards,
+    };
   }
 
   if (action.type === "add_board") {
@@ -81,9 +105,9 @@ export function reducer(state: State, action: Action) {
 
   if (action.type === "add_card") {
     let copyCard = { ...state.cards };
-    let copyCardIds = [...state.cardIds];
+    let copyCardIds: number[] = [...state.cardIds];
     let copyCardTags = {};
-    let copyCardTagIds = [];
+    let copyCardTagIds: number[] = [];
     let meow = Object.values(copyCardIds) as number[];
 
     let max = meow.length > 0 ? Math.max(...meow) + 1 : 1;
@@ -100,9 +124,9 @@ export function reducer(state: State, action: Action) {
   }
   if (action.type === "add_10k_cards") {
     let copyCard = { ...state.cards };
-    let copyCardIds = [...state.cardIds];
+    let copyCardIds: number[] = [...state.cardIds];
     let copyCardTags = {};
-    let copyCardTagIds = [];
+    let copyCardTagIds: number[] = [];
     for (let i = 0; i < 10000; i++) {
       let meow = Object.values(copyCardIds) as number[];
 
@@ -136,15 +160,16 @@ export function reducer(state: State, action: Action) {
     return { ...state, columns: copyColumns, columnIds: copyColumnIds };
   }
   if (action.type === "rename_board") {
-    const boardId = action.payload.boardId;
+    const boardId = Number(action.payload.boardId);
     let copyBoards = { ...state.boards };
     let copyBoard = { ...state.boards[boardId] };
 
     copyBoard.boardTitle = action.payload.inputBoardsValue;
-    copyBoards[boardId] = {
-      boardId: copyBoard.boardId,
-      boardTitle: copyBoard.boardTitle,
-    };
+    if (typeof boardId === "number")
+      copyBoards[boardId] = {
+        boardId: copyBoard.boardId,
+        boardTitle: copyBoard.boardTitle,
+      };
 
     return { ...state, boards: copyBoards };
   }
@@ -192,9 +217,32 @@ export function reducer(state: State, action: Action) {
     copyTagIds = copyTagIds.filter((id) => id !== action.payload);
 
     let copyTags = { ...state.tags };
+
+    let cardsWithDeletedTags = state.cardIds.filter((el) =>
+      state.cards[el].tagIds.includes(action.payload),
+    );
+
+    let copyCards = {
+      ...state.cards,
+    };
+
+    cardsWithDeletedTags.forEach((el) => {
+      const copyCard = {
+        ...copyCards[el],
+        tags: { ...copyCards[el].tags },
+        tagIds: [...copyCards[el].tagIds],
+      };
+      delete copyCard.tags[action.payload];
+      copyCard.tagIds = copyCard.tagIds.filter((id) => id !== action.payload);
+
+      copyCards[el] = copyCard;
+    });
+
     delete copyTags[action.payload];
 
-    return { ...state, tagIds: copyTagIds, tags: copyTags };
+    console.log(copyCards);
+
+    return { ...state, cards: copyCards, tagIds: copyTagIds, tags: copyTags };
   }
   if (action.type === "assign_tag") {
     const cardId = action.payload.cardId;
@@ -203,8 +251,8 @@ export function reducer(state: State, action: Action) {
 
     const copyCard = {
       ...state.cards[cardId],
-      tags: state.cards[cardId].tags,
-      tagIds: state.cards[cardId].tagIds,
+      tags: { ...state.cards[cardId].tags },
+      tagIds: [...state.cards[cardId].tagIds],
     };
 
     copyCard.tagIds = [...copyCard.tagIds, tagId];
@@ -222,10 +270,10 @@ export function reducer(state: State, action: Action) {
     const cardId = action.payload.cardId;
     const tagId = action.payload.tagId;
 
-    const copyCard = {
+    let copyCard = {
       ...state.cards[cardId],
-      tags: state.cards[cardId].tags,
-      tagIds: state.cards[cardId].tagIds,
+      tags: { ...state.cards[cardId].tags },
+      tagIds: [...state.cards[cardId].tagIds],
     };
 
     let cardTags = { ...copyCard.tags };
@@ -244,14 +292,6 @@ export function reducer(state: State, action: Action) {
   }
   return state;
 }
-
-//const channel = new BroadcastChannel(historyState.present);
-// channel.postMessage(historyState.present);
-
-// channel.addEventListener("message", (event) => {
-//   console.log(event.data);
-// });
-
 export default function BoardProvider({ children }: BoardProviderProps) {
   const [state, dispatch] = useReducer(
     historyReducer,
@@ -262,13 +302,11 @@ export default function BoardProvider({ children }: BoardProviderProps) {
     },
   );
   const [newState, setNewState] = useState<HistoryStateType>(state);
-  //const islocal = useRef(false);
+
   useEffect(() => {
     const channel = new BroadcastChannel("my-channel");
     channel.postMessage(state);
     channel.addEventListener("message", (event) => {
-      console.log(event.data);
-
       setNewState(event.data);
     });
   }, [state]);

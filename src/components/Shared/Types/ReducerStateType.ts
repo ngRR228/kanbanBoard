@@ -1,5 +1,3 @@
-import type { HistoryStateType } from "../ReducerForHotKeys/ReducerForHotKeys";
-
 export interface BoardsType {
   boardId: number;
   boardTitle: string;
